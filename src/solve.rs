@@ -9,6 +9,8 @@ pub enum V4 {
     Gate,
     Multi,
     Combined,
+    MultiSelect,
+    CombinedSelect,
 }
 
 use crate::{
@@ -96,6 +98,18 @@ pub struct Captures(Mutex<BTreeMap<String, (Solution, Option<f64>)>>);
 impl Captures {
     fn record(&self, key: String, sol: &Solution, elapsed: Option<f64>) {
         self.0.lock().unwrap().insert(key, (sol.clone(), elapsed));
+    }
+
+    pub fn write_poses(&self, inst: &Instance, dir: &std::path::Path) -> Result<(), String> {
+        let poses = dir.join("poses");
+        std::fs::create_dir_all(&poses).map_err(|e| e.to_string())?;
+        for (key, (sol, _)) in self.0.lock().unwrap().iter() {
+            if key.ends_with("_warm") {
+                std::fs::write(poses.join(format!("{key}.json")), crate::squeeze::encode_poses(inst, sol))
+                    .map_err(|e| e.to_string())?;
+            }
+        }
+        Ok(())
     }
 
     pub fn write(&self, inst: &Instance, dir: &std::path::Path) -> Result<(), String> {

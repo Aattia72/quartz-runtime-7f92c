@@ -55,6 +55,9 @@ enum Action {
         /// Save V3 cell and squeeze snapshots after the timed search.
         #[arg(long)]
         capture_dir: Option<PathBuf>,
+        /// Also save bit-exact warm poses under capture-dir/poses.
+        #[arg(long, requires = "capture_dir")]
+        capture_poses: bool,
         #[arg(short)]
         output: PathBuf,
         #[command(flatten)]
@@ -270,6 +273,9 @@ struct SqueezeArgs {
     /// Total sweeps across all steps. --secs remains a safety cutoff.
     #[arg(long)]
     sweep_limit: Option<usize>,
+    /// Read a bit-exact warm pose capture instead of contest vertices.
+    #[arg(long)]
+    exact_pose: bool,
     #[arg(long, default_value_t = SqueezeOptions::default().rot_scale)]
     rot_scale: f64,
     #[arg(long, default_value_t = SqueezeOptions::default().relax)]
@@ -304,7 +310,11 @@ fn run_squeeze(args: SqueezeArgs) -> Result<bool, String> {
     let inst = read_instance(&args.input)?;
     let text =
         fs::read_to_string(&args.layout).map_err(|e| format!("{}: {e}", args.layout.display()))?;
-    let mut sol = read_layout(&inst, &text)?;
+    let mut sol = if args.exact_pose {
+        hpfn::squeeze::read_poses(&inst, &text)?
+    } else {
+        read_layout(&inst, &text)?
+    };
     if let Some(k) = args.max_set {
         sol.placements.retain(|p| p.set_id <= k);
     }
@@ -725,6 +735,7 @@ fn run(action: Action, start: Instant) -> Result<bool, String> {
             input,
             output,
             capture_dir,
+            capture_poses,
             mut options,
         } => {
             let inst = read_instance(input)?;
@@ -734,6 +745,9 @@ fn run(action: Action, start: Instant) -> Result<bool, String> {
             let result = solve_from(&inst, &options, start)?;
             if let (Some(dir), Some(c)) = (capture_dir, &options.captures) {
                 c.write(&inst, &dir)?;
+                if capture_poses {
+                    c.write_poses(&inst, &dir)?;
+                }
             }
             write(&output, &emit(&inst, &result.solution))?;
             println!(

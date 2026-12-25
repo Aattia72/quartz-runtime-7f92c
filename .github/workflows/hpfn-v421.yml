@@ -1,0 +1,99 @@
+name: HPFN V4.0.1 + V4.2.1 Expanded Smoke
+run-name: HPFN expanded smoke / 5 sets x 2 repeats / ${{ github.run_id }}
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: stable
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and test solver once
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustc -Vv
+          cargo build --locked --release --bin hpfn
+          python3 -m unittest discover -s tools -p test_v421.py
+          cargo test --locked --release --lib --bin hpfn --test solve
+          mkdir bin
+          cp target/release/hpfn bin/
+      - id: plan
+        shell: bash
+        run: python3 tools/v4.py plan expanded | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hpfn-v421-kit
+          path: |
+            bin/hpfn
+            plan.json
+          retention-days: 7
+          overwrite: true
+
+  benchmark:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: hpfn-v421-kit
+      - name: Compare four modes, replay poses and vertices, test every candidate on two lanes
+        run: |
+          chmod +x bin/hpfn
+          python3 tools/v4.py run ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hpfn-v421-part-${{ matrix.shard }}
+          path: parts/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  aggregate:
+    needs: [prepare, benchmark]
+    if: always() && !cancelled() && needs.prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: hpfn-v421-kit
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: hpfn-v421-part-*
+          path: parts
+          merge-multiple: true
+      - name: Check coverage, aggregate paired WA and replay results
+        run: |
+          python3 tools/v4.py merge | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hpfn-v421-combined
+          path: combined/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true

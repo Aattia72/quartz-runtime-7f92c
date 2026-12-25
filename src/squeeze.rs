@@ -83,6 +83,35 @@ fn mean(points: &[Point]) -> Point {
     [x / n, y / n]
 }
 
+// Use integer bit patterns to preserve signed zero and the full f64 mantissa.
+// This diagnostic format is separate from contest vertices.
+pub(crate) fn encode_poses(inst: &Instance, sol: &Solution) -> Vec<u8> {
+    let rows: Vec<_> = sol.placements.iter().map(|p| {
+        (&inst.types[p.type_idx].id, p.set_id, [p.tx, p.ty, p.theta].map(f64::to_bits))
+    }).collect();
+    serde_json::to_vec(&("hpfn-poses-v1", rows)).unwrap()
+}
+
+pub fn read_poses(inst: &Instance, text: &str) -> Result<Solution, String> {
+    type Row = (String, u32, [u64; 3]);
+    let (version, rows): (String, Vec<Row>) = serde_json::from_str(text)
+        .map_err(|e| format!("pose JSON: {e}"))?;
+    if version != "hpfn-poses-v1" {
+        return Err("unsupported pose format".into());
+    }
+    let mut placements = Vec::with_capacity(rows.len());
+    for (id, set_id, bits) in rows {
+        let type_idx = inst.types.iter().position(|t| t.id == id)
+            .ok_or_else(|| format!("unknown piece id {id}"))?;
+        let [tx, ty, theta] = bits.map(f64::from_bits);
+        if ![tx, ty, theta].into_iter().all(f64::is_finite) {
+            return Err("non-finite pose".into());
+        }
+        placements.push(Placement { type_idx, set_id, tx, ty, theta });
+    }
+    Ok(Solution { placements })
+}
+
 /// Recover the poses in a contest submission, preserving placement order.
 pub fn read_layout(inst: &Instance, text: &str) -> Result<Solution, String> {
     #[derive(Deserialize)]
@@ -1194,6 +1223,21 @@ mod tests {
                 placements: vec![pose(0, 0.5, 1.), pose(0, 15.7, 1.), pose(1, 12.1, 5.)],
             },
         )
+    }
+
+    #[test]
+    fn pose_replay_keeps_every_bit() {
+        let (i, mut sol) = wedge();
+        sol.placements[0].theta = -0.;
+        sol.placements[1].theta = 1e-14;
+        let data = String::from_utf8(encode_poses(&i, &sol)).unwrap();
+        let copy = read_poses(&i, &data).unwrap();
+        same_poses(&sol, &copy);
+        let run = |s: &Solution| squeeze(&i, s, 22., &SqueezeOptions::default(), &|| false);
+        let (a, b) = (run(&sol), run(&copy));
+        assert_eq!(a.sweeps, b.sweeps);
+        same_poses(&a.solution, &b.solution);
+        assert!(read_poses(&i, &data.replace("v1", "v2")).is_err());
     }
 
     #[test]

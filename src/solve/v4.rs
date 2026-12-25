@@ -1,5 +1,6 @@
 //! Optional post-Extended search. Never borrow time from the original squeeze.
 use super::*;
+mod select;
 
 const K: usize = 8;
 const GATE: f64 = 0.03;
@@ -130,13 +131,13 @@ impl Search<'_> {
             let warm = pitch::tile_pitched(&self.inst, &cells.solutions, &seq, &cells.pitches);
             let len = extent(&self.inst, &warm).1;
             let ratio = (len - self.inst.l) / len;
-            let gate = matches!(mode, V4::Gate | V4::Combined);
+            let gate = matches!(mode, V4::Gate | V4::Combined | V4::CombinedSelect);
             let limit = if gate { GATE } else { self.opts.squeeze_max };
             eprintln!(
                 "hpfn-v4: target={target} ratio={ratio} remaining_s={} base={seq:?}",
                 end.saturating_duration_since(Instant::now()).as_secs_f64()
             );
-            if mode == V4::Multi
+            if matches!(mode, V4::Multi | V4::MultiSelect | V4::CombinedSelect)
                 && let Some(c) = &self.opts.captures
             {
                 c.record(format!("control_n{target}_warm"), &warm, None);
@@ -160,29 +161,40 @@ impl Search<'_> {
                 }
             }
             if winner == "none"
-                && matches!(mode, V4::Multi | V4::Combined)
+                && matches!(
+                    mode,
+                    V4::Multi | V4::Combined | V4::MultiSelect | V4::CombinedSelect
+                )
                 && !self.stopped()
                 && Instant::now() < end
             {
                 let pool = alternatives(cells, &self.inst, target, &seq, limit, end);
                 generated += pool.len();
-                for (i, (kind, ids, sol)) in pool.into_iter().enumerate() {
-                    let prefix = format!("multi_{i}_n{target}");
-                    if let Some(c) = &self.opts.captures {
-                        c.record(format!("{prefix}_warm"), &sol, None);
-                    }
-                    eprintln!(
-                        "hpfn-v4: candidate={i} kind={kind} len={} ids={ids:?}",
-                        extent(&self.inst, &sol).1
-                    );
-                    if winner != "none" || self.stopped() || Instant::now() >= end {
-                        continue;
-                    }
-                    attempted += 1;
-                    // Give a promising layout enough time to finish. A jam
-                    // returns immediately at min_step, freeing the next try.
-                    if self.try_layout(best, sol, target, end, "multi", i, &prefix) {
+                if matches!(mode, V4::MultiSelect | V4::CombinedSelect) {
+                    let (tries, won) = self.select_layouts(best, target, pool, end);
+                    attempted += tries;
+                    if won {
                         winner = "multi";
+                    }
+                } else {
+                    for (i, (kind, ids, sol)) in pool.into_iter().enumerate() {
+                        let prefix = format!("multi_{i}_n{target}");
+                        if let Some(c) = &self.opts.captures {
+                            c.record(format!("{prefix}_warm"), &sol, None);
+                        }
+                        eprintln!(
+                            "hpfn-v4: candidate={i} kind={kind} len={} ids={ids:?}",
+                            extent(&self.inst, &sol).1
+                        );
+                        if winner != "none" || self.stopped() || Instant::now() >= end {
+                            continue;
+                        }
+                        attempted += 1;
+                        // Give a promising layout enough time to finish. A jam
+                        // returns immediately at min_step, freeing the next try.
+                        if self.try_layout(best, sol, target, end, "multi", i, &prefix) {
+                            winner = "multi";
+                        }
                     }
                 }
             }
