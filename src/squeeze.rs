@@ -17,6 +17,8 @@ pub struct SqueezeOptions {
     pub step: f64,
     /// Stop before trying a smaller wall displacement.
     pub min_step: f64,
+    /// Total projection budget across all wall positions (finite squeeze only).
+    pub sweep_limit: Option<usize>,
     /// Projection budget per wall position.
     pub max_sweeps: usize,
     /// Multiplier on inverse inertia. Zero preserves all input angles.
@@ -35,6 +37,7 @@ impl Default for SqueezeOptions {
             tol: 1e-4,
             step: 0.25,
             min_step: 0.02,
+            sweep_limit: None,
             max_sweeps: 300,
             rot_scale: 1.,
             relax: 1.,
@@ -54,6 +57,7 @@ pub struct SqueezeResult {
     pub steps_ok: usize,
     pub steps_failed: usize,
     pub sweeps: usize,
+    pub termination_reason: &'static str,
     pub rebuilds: usize,
 }
 
@@ -438,6 +442,10 @@ impl Projector<'_> {
             )
         };
         for pass in 0..opts.max_sweeps {
+            if opts.sweep_limit.is_some_and(|limit| self.sweeps >= limit) {
+                self.cancelled = true;
+                return false;
+            }
             tick();
             if (self.stop)() {
                 self.cancelled = true;
@@ -525,6 +533,7 @@ pub(crate) fn observe(
         solution: sol.clone(),
         start_len,
         len: start_len,
+        termination_reason: "initialization_failed",
         reached: start_len <= target_len,
         steps_ok: 0,
         steps_failed: 0,
@@ -552,7 +561,12 @@ pub(crate) fn observe(
         save(&bodies, &mut checkpoint, &mut result.solution);
         result.len = length(inst, &result.solution);
         let mut step = opts.step;
-        while result.len > target_len && step >= opts.min_step && !projector.cancelled && !stop() {
+        result.termination_reason = "min_step_reached";
+        while result.len > target_len && step >= opts.min_step && !projector.cancelled {
+            if stop() {
+                projector.cancelled = true;
+                break;
+            }
             // The projection leaves up to `tol` of wall overlap, so aim 2 tol inside the
             // target: stopping exactly at it ended a real run 6e-7 mm long, unreached.
             let next = (wall - step).max(target_len + opts.border - 2. * opts.tol);
@@ -580,6 +594,13 @@ pub(crate) fn observe(
         }
     }
     result.reached = result.len <= target_len;
+    if result.reached {
+        result.termination_reason = "target_reached";
+    } else if opts.sweep_limit.is_some_and(|limit| projector.sweeps >= limit) {
+        result.termination_reason = "sweep_limit";
+    } else if projector.cancelled {
+        result.termination_reason = "time_limit";
+    }
     result.sweeps = projector.sweeps;
     result.rebuilds = projector.rebuilds;
     result
@@ -1173,6 +1194,21 @@ mod tests {
                 placements: vec![pose(0, 0.5, 1.), pose(0, 15.7, 1.), pose(1, 12.1, 5.)],
             },
         )
+    }
+
+    #[test]
+    fn total_sweep_limit_replays_across_wall_steps() {
+        let (i, s) = wedge();
+        let opts = SqueezeOptions {
+            sweep_limit: Some(500), rot_scale: 0., ..Default::default()
+        };
+        let replay = || squeeze(&i, &s, 22., &opts, &|| false);
+        let a = replay();
+        assert_eq!((a.sweeps, a.termination_reason), (500, "sweep_limit"));
+        assert!(a.steps_ok > 0);
+        same_poses(&a.solution, &replay().solution);
+        check(&i, &a);
+        assert_eq!(squeeze(&i, &s, 22., &opts, &|| true).termination_reason, "time_limit");
     }
 
     #[test]

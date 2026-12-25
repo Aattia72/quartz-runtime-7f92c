@@ -267,6 +267,9 @@ struct SqueezeArgs {
     min_step: f64,
     #[arg(long, default_value_t = SqueezeOptions::default().max_sweeps)]
     max_sweeps: usize,
+    /// Total sweeps across all steps. --secs remains a safety cutoff.
+    #[arg(long)]
+    sweep_limit: Option<usize>,
     #[arg(long, default_value_t = SqueezeOptions::default().rot_scale)]
     rot_scale: f64,
     #[arg(long, default_value_t = SqueezeOptions::default().relax)]
@@ -309,6 +312,7 @@ fn run_squeeze(args: SqueezeArgs) -> Result<bool, String> {
         step: args.step,
         min_step: args.min_step,
         max_sweeps: args.max_sweeps,
+        sweep_limit: args.sweep_limit,
         rot_scale: args.rot_scale,
         relax: args.relax,
         skin: args.skin,
@@ -329,7 +333,7 @@ fn run_squeeze(args: SqueezeArgs) -> Result<bool, String> {
         0.
     };
     println!(
-        "squeeze: pieces={} sets={} start_len={:.3} len={:.3} gain_mm={:.3} gain_pct={:.3} steps_ok={} steps_failed={} sweeps={} rebuilds={} secs={:.2} reached={}",
+        "squeeze: pieces={} sets={} start_len={:.3} len={:.3} gain_mm={:.3} gain_pct={:.3} steps_ok={} steps_failed={} sweeps={} rebuilds={} secs={:.2} reached={} termination_reason={} sweeps_per_s={:.2}",
         r.solution.placements.len(),
         report.n_total,
         r.start_len,
@@ -341,7 +345,9 @@ fn run_squeeze(args: SqueezeArgs) -> Result<bool, String> {
         r.sweeps,
         r.rebuilds,
         secs,
-        r.reached
+        r.reached,
+        if r.reached && report.ne != 0 { "validation_failed" } else { r.termination_reason },
+        r.sweeps as f64 / secs.max(1e-9)
     );
     print_report(&report);
     write(&args.output, &output)?;

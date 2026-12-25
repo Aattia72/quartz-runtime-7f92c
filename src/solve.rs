@@ -1,6 +1,16 @@
 //! Deadline-bound search. Only repaired, strictly checked placements can win.
 //! Sparrow polls cancellation cooperatively. Keep the final I/O reserve even
 //! if construction stalls, and recheck shutdown latency on larger instances.
+mod v4;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
+pub enum V4 {
+    Off,
+    Gate,
+    Multi,
+    Combined,
+}
+
 use crate::{
     Instance, Placement, Solution,
     engine::{Angles, StripJob, StripResult, parse_angles, solve_strip, sparrow_overrides},
@@ -106,6 +116,9 @@ impl Captures {
 
 #[derive(Clone, Debug, clap::Args)]
 pub struct Options {
+    /// Supplemental N+1 search after Extended. Requires pitch and --race-secs 0.
+    #[arg(long, value_enum, default_value = "off")]
+    pub v4: V4,
     #[arg(skip)]
     pub captures: Option<Arc<Captures>>,
     #[arg(skip)]
@@ -183,6 +196,7 @@ impl Default for Options {
     fn default() -> Self {
         Self {
             progress: None,
+            v4: V4::Off,
             captures: None,
             deadline: 100.,
             strategy: Strategy::Ab,
@@ -621,9 +635,11 @@ fn exact_plan(cells: &[(f64, usize)], target: usize) -> Option<Vec<usize>> {
 }
 
 fn tile(inst: &Instance, cells: &[Solution], plan: &[usize]) -> Solution {
+    tile_spaced(inst, cells, plan, boxed_gap(), 0.)
+}
+
+fn tile_spaced(inst: &Instance, cells: &[Solution], plan: &[usize], gap: f64, mut left: f64) -> Solution {
     let mut sol = Solution::default();
-    let gap = boxed_gap();
-    let mut left = 0.;
     let mut offset = 0;
     for &i in plan {
         let cell = &cells[i];
@@ -1633,7 +1649,6 @@ impl Search<'_> {
             .unwrap_or(self.stop)
             .min(self.stop);
         let limit = self.inst.n_max().min(PLAN_CAP);
-        let lanes = self.opts.threads.saturating_sub(1).clamp(1, VARIANTS.len());
         let debug = std::env::var_os("HPFN_DEBUG").is_some();
         self.opts.publish("squeeze", best.0.lock().unwrap().n);
         for round in 0.. {
@@ -1641,8 +1656,6 @@ impl Search<'_> {
             if n >= limit || self.stopped() || Instant::now() >= end {
                 break;
             }
-            let cancel = Arc::new(AtomicBool::new(false));
-            *self.attempt.lock().unwrap() = cancel.clone();
             let target = n + 1;
             let Some(warm) = self.cells.warm_tiling(&self.inst, target) else {
                 if debug {
@@ -1668,116 +1681,144 @@ impl Search<'_> {
             if self.stopped() || Instant::now() >= end {
                 break;
             }
-            let offer = |solution| {
-                let inst = self.inst.clone();
-                let check = move || checked(&inst, solution);
-                let Some(Ok(candidate)) = before(self.drain_until, &self.live_lanes, check) else {
-                    return false;
-                };
-                let count = candidate.0;
-                if !best.offer("squeeze", candidate) {
-                    return false;
-                }
-                cancel.store(true, Ordering::Release);
-                self.opts.publish("squeeze", count);
-                true
-            };
-            let lanes = if need > 0. { lanes } else { 0 };
-            if debug {
-                eprintln!(
-                    "hpfn-debug: squeeze round={round} target={target} len={len} need={need} ratio={ratio} lanes={lanes}"
-                );
-            }
-            if need <= 0. {
-                if offer(warm) {
-                    continue;
-                }
-                break;
-            }
-
-            let warm = Arc::new(warm);
-            let (tx, rx) = mpsc::channel();
-            for (i, variant) in VARIANTS.iter().take(lanes).enumerate() {
-                let inst = self.inst.clone();
-                let warm = warm.clone();
-                let cancel = cancel.clone();
-                let global = self.cancel.clone();
-                let lane = self.live_lanes.0.clone();
-                let sender = tx.clone();
-                let captures = self.opts.captures.clone();
-                let label = format!("{prefix}_lane{i}");
-                thread::spawn(move || {
-                    let start = Instant::now();
-                    let stop = || {
-                        cancel.load(Ordering::Acquire)
-                            || global.load(Ordering::Acquire)
-                            || Instant::now() >= end
-                    };
-                    let result = catch_unwind(|| {
-                        let opts = variant.options();
-                        let Some(c) = captures else {
-                            return crate::squeeze::squeeze(&inst, &warm, inst.l, &opts, &stop);
-                        };
-                        let mut marks = [1, 3, 5].into_iter().peekable();
-                        let mut shortest = (len, 0., (*warm).clone());
-                        let mut tick = |state: &crate::squeeze::SqueezeResult| {
-                            if state.len < shortest.0 {
-                                shortest.0 = state.len;
-                                shortest.1 = start.elapsed().as_secs_f64();
-                                shortest.2.placements.clone_from(&state.solution.placements);
-                            }
-                            if let Some(&sec) = marks.peek() {
-                                let elapsed = start.elapsed().as_secs_f64();
-                                if elapsed >= f64::from(sec) {
-                                    c.record(format!("{label}_t{sec}"), &state.solution, Some(elapsed));
-                                    marks.next();
-                                }
-                            }
-                        };
-                        let result = crate::squeeze::observe(&inst, &warm, inst.l, &opts, &stop, &mut tick);
-                        if !result.reached && shortest.0 < result.len {
-                            c.record(format!("{label}_best"), &shortest.2, Some(shortest.1));
-                        }
-                        c.record(format!("{label}_end"), &result.solution, Some(start.elapsed().as_secs_f64()));
-                        result
-                    });
-                    let _ = sender.send((i, result, start.elapsed().as_secs_f64()));
-                    drop(lane);
-                });
-            }
-            drop(tx);
-            let mut won = false;
-            for remaining in (1..=lanes).rev() {
-                let wait = self.drain_until.saturating_duration_since(Instant::now());
-                let Ok((i, result, secs)) = rx.recv_timeout(wait) else {
-                    eprintln!("hpfn: {remaining} squeeze lane(s) still draining at I/O cutoff");
-                    self.cancel.store(true, Ordering::Release);
-                    break;
-                };
-                let Ok(result) = result else {
-                    eprintln!("hpfn: squeeze lane {i} panicked");
-                    continue;
-                };
-                // A reached layout that fails the strict check must not block a sibling's.
-                let accepted = result.reached && !won && offer(result.solution);
-                won |= accepted;
-                if debug {
-                    eprintln!(
-                        "hpfn-debug: squeeze round={round} lane={i} len={} reached={} steps_ok={} steps_failed={} sweeps={} secs={secs} accepted={accepted} n={}",
-                        result.len,
-                        result.reached,
-                        result.steps_ok,
-                        result.steps_failed,
-                        result.sweeps,
-                        best.0.lock().unwrap().n
-                    );
-                }
-            }
-            if !won {
+            if !self.try_layout(best, warm, target, end, "squeeze", round, &prefix) {
                 break;
             }
         }
         best.mark("squeeze_end");
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn try_layout(
+        &self,
+        best: &BestStore,
+        warm: Solution,
+        target: usize,
+        end: Instant,
+        phase: &'static str,
+        round: usize,
+        prefix: &str,
+    ) -> bool {
+        let lanes = self.opts.threads.saturating_sub(1).clamp(1, VARIANTS.len());
+        let debug = std::env::var_os("HPFN_DEBUG").is_some();
+        let len = extent(&self.inst, &warm).1;
+        let need = len - self.inst.l;
+        let ratio = need / len;
+        let cancel = Arc::new(AtomicBool::new(false));
+        *self.attempt.lock().unwrap() = cancel.clone();
+        let offer = |solution| {
+            let inst = self.inst.clone();
+            let check = move || checked(&inst, solution);
+            let Some(Ok(candidate)) = before(self.drain_until, &self.live_lanes, check) else {
+                return false;
+            };
+            let count = candidate.0;
+            if count != target || !best.offer(phase, candidate) {
+                return false;
+            }
+            cancel.store(true, Ordering::Release);
+            self.opts.publish(phase, count);
+            true
+        };
+        let lanes = if need > 0. { lanes } else { 0 };
+        if debug {
+            eprintln!(
+                "hpfn-debug: {phase} round={round} target={target} len={len} need={need} ratio={ratio} lanes={lanes}"
+            );
+        }
+        if need <= 0. {
+            return offer(warm);
+        }
+
+        let warm = Arc::new(warm);
+        let (tx, rx) = mpsc::channel();
+        for (i, variant) in VARIANTS.iter().take(lanes).enumerate() {
+            let inst = self.inst.clone();
+            let warm = warm.clone();
+            let cancel = cancel.clone();
+            let global = self.cancel.clone();
+            let lane = self.live_lanes.0.clone();
+            let sender = tx.clone();
+            let captures = self.opts.captures.clone();
+            let label = format!("{prefix}_lane{i}");
+            thread::spawn(move || {
+                let start = Instant::now();
+                let stop = || {
+                    cancel.load(Ordering::Acquire)
+                        || global.load(Ordering::Acquire)
+                        || Instant::now() >= end
+                };
+                let result = catch_unwind(|| {
+                    let opts = variant.options();
+                    let Some(c) = captures else {
+                        return crate::squeeze::squeeze(&inst, &warm, inst.l, &opts, &stop);
+                    };
+                    let mut marks = [1, 3, 5].into_iter().peekable();
+                    let mut shortest = (len, 0., (*warm).clone());
+                    let mut tick = |state: &crate::squeeze::SqueezeResult| {
+                        if state.len < shortest.0 {
+                            shortest.0 = state.len;
+                            shortest.1 = start.elapsed().as_secs_f64();
+                            shortest.2.placements.clone_from(&state.solution.placements);
+                        }
+                        if let Some(&sec) = marks.peek() {
+                            let elapsed = start.elapsed().as_secs_f64();
+                            if elapsed >= f64::from(sec) {
+                                c.record(format!("{label}_t{sec}"), &state.solution, Some(elapsed));
+                                marks.next();
+                            }
+                        }
+                    };
+                    let result = crate::squeeze::observe(&inst, &warm, inst.l, &opts, &stop, &mut tick);
+                    if !result.reached && shortest.0 < result.len {
+                        c.record(format!("{label}_best"), &shortest.2, Some(shortest.1));
+                    }
+                    c.record(format!("{label}_end"), &result.solution, Some(start.elapsed().as_secs_f64()));
+                    result
+                });
+                let _ = sender.send((i, result, start.elapsed().as_secs_f64()));
+                drop(lane);
+            });
+        }
+        drop(tx);
+        let mut won = false;
+        for remaining in (1..=lanes).rev() {
+            let wait = self.drain_until.saturating_duration_since(Instant::now());
+            let Ok((i, result, secs)) = rx.recv_timeout(wait) else {
+                eprintln!("hpfn: {remaining} squeeze lane(s) still draining at I/O cutoff");
+                self.cancel.store(true, Ordering::Release);
+                break;
+            };
+            let Ok(result) = result else {
+                eprintln!("hpfn: squeeze lane {i} panicked");
+                continue;
+            };
+            // A reached layout that fails the strict check must not block a sibling's.
+            let accepted = result.reached && !won && offer(result.solution);
+            let reason = if result.reached && !won && !accepted {
+                "validation_failed"
+            } else if !result.reached && self.cancel.load(Ordering::Acquire) {
+                "global_cancelled"
+            } else if !result.reached && won {
+                "sibling_cancelled"
+            } else {
+                result.termination_reason
+            };
+            won |= accepted;
+            if debug {
+                eprintln!(
+                    "hpfn-debug: {phase} round={round} lane={i} len={} reached={} steps_ok={} steps_failed={} sweeps={} secs={secs} accepted={accepted} n={} termination_reason={reason} sweeps_per_s={:.2}",
+                    result.len,
+                    result.reached,
+                    result.steps_ok,
+                    result.steps_failed,
+                    result.sweeps,
+                    best.0.lock().unwrap().n,
+                    result.sweeps as f64 / secs.max(1e-9)
+                );
+            }
+        }
+        won
     }
 
     fn race(&self, best: &BestStore, shelf: Solution) -> Result<u64, String> {
@@ -2016,6 +2057,11 @@ fn run(inst: &Instance, opts: &Options, start: Instant, engine: Engine) -> Resul
         duration(secs)?;
     }
     sparrow_overrides()?;
+    if opts.v4 != V4::Off && (periodic_method.is_some() || !opts.pitch
+        || opts.race_secs != Some(0.) || opts.strategy == Strategy::A || opts.squeeze_secs <= 0.)
+    {
+        return Err("V4 requires pitch, strategy ab/b, positive squeeze budget, race-secs 0 and periodic off".into());
+    }
     if periodic_method.is_some() && (!matches!(&opts.cell_angles, Angles::Continuous) || opts.seed_angles.as_ref().is_some_and(|a| !matches!(a, Angles::Continuous))) {
         return Err("experimental periodic methods currently require continuous rotations".into());
     }
@@ -2072,6 +2118,9 @@ fn run(inst: &Instance, opts: &Options, start: Instant, engine: Engine) -> Resul
     }
     if opts.squeeze_secs > 0. && opts.strategy != Strategy::A && !search.stopped() {
         search.squeeze(&best, squeeze_budget);
+    }
+    if opts.v4 != V4::Off {
+        search.supplement(&best);
     }
     // V2 caps the preceding phases; V3 keeps the original budget. Keep every
     // independently certified improvement, even if the worker later times out.
