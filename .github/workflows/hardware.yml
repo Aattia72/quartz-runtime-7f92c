@@ -1,0 +1,38 @@
+
+name: Hardware Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hardware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: CPU Information
+        run: lscpu
+
+      - name: CPU Threads
+        run: nproc
+
+      - name: RAM Information
+        run: free -h
+
+      - name: Disk Information
+        run: df -h
+
+      - name: OS Information
+        run: uname -a
+
+      - name: Python Version
+        run: python3 --version
+
+      - name: Rust Version
+        run: rustc --version
+
+      - name: Cargo Version
+        run: cargo --version
