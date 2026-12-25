@@ -347,9 +347,11 @@ fn before<T: Send + 'static>(
     let (tx, rx) = mpsc::channel();
     let lane = live_lanes.0.clone();
     thread::spawn(move || {
-        let _lane = lane;
         if Instant::now() < cutoff {
-            let _ = tx.send(work());
+            let value = work();
+            // The receiver can check LiveLanes as soon as the result arrives.
+            drop(lane);
+            let _ = tx.send(value);
         }
     });
     let wait = cutoff.saturating_duration_since(Instant::now());
@@ -1776,8 +1778,8 @@ impl Search<'_> {
                     c.record(format!("{label}_end"), &result.solution, Some(start.elapsed().as_secs_f64()));
                     result
                 });
-                let _ = sender.send((i, result, start.elapsed().as_secs_f64()));
                 drop(lane);
+                let _ = sender.send((i, result, start.elapsed().as_secs_f64()));
             });
         }
         drop(tx);
@@ -2172,12 +2174,6 @@ fn run(inst: &Instance, opts: &Options, start: Instant, engine: Engine) -> Resul
     let attempts = if opts.strategy != Strategy::B && opts.race_secs != Some(0.) {
         #[cfg(test)]
         if opts.strategy == Strategy::Ab && opts.double > 0 && !search.stopped() {
-            // `before()` workers are counted too and may still be exiting after
-            // sending their result; engine lanes would stay alive for seconds.
-            let waited = Instant::now();
-            while search.live_lanes.count() > 0 && waited.elapsed() < Duration::from_millis(200) {
-                thread::sleep(Duration::from_millis(1));
-            }
             assert_eq!(search.live_lanes.count(), 0, "cell lane alive before race");
         }
         let current = best.0.lock().unwrap().n;
@@ -2420,6 +2416,16 @@ mod tests {
                 (start + ms(stop), start + ms(drain)),
                 "budget={budget}ms"
             );
+        }
+    }
+
+    #[test]
+    fn before_releases_lane_before_publishing_result() {
+        let live = LiveLanes::default();
+        for _ in 0..64 {
+            let cutoff = Instant::now() + Duration::from_secs(2);
+            assert_eq!(before(cutoff, &live, || 42), Some(42));
+            assert_eq!(live.count(), 0);
         }
     }
 
