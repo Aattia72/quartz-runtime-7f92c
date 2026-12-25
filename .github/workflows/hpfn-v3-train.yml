@@ -1,0 +1,116 @@
+name: HPFN V3 Train
+run-name: HPFN ${{ inputs.suite }} / ${{ inputs.sample }} / ${{ github.run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'all-v3 = V3 + repeated pairs + ablation + squeeze thresholds'
+        type: choice
+        options: [smoke, all-v3, v3, v3.1a, v3.1b, v3.2a]
+        default: smoke
+      sample:
+        description: 'smoke always uses set 29. train1000 is a large run (up to 10080 solves).'
+        type: choice
+        options: [random25, focus10, fixed25, train1000]
+        default: random25
+      seed:
+        description: 'Optional integer for reproducible sampling and mode order (default run ID)'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: stable
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          SUITE: ${{ inputs.suite }}
+          SAMPLE: ${{ inputs.sample }}
+          SAMPLE_SEED: ${{ inputs.seed }}
+        run: python3 tools/v3_matrix.py plan | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build and test once
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustc -Vv
+          cargo build --locked --release --bin hpfn
+          cargo test --locked --release --lib periodic_experiment::tests
+          cargo test --locked --release --lib squeeze::tests::cylinder
+          mkdir bin
+          cp target/release/hpfn bin/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: v3-kit
+          path: |
+            bin/hpfn
+            plan.json
+          retention-days: 7
+          overwrite: true
+
+  benchmark:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      # No max-parallel cap. GitHub schedules up to the account's available concurrency.
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: v3-kit
+      - name: Solve paired cases and validate
+        run: |
+          chmod +x bin/hpfn
+          python3 tools/v3_matrix.py run ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: v3-part-${{ matrix.shard }}
+          path: results-ci/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  aggregate:
+    needs: [prepare, benchmark]
+    if: always() && !cancelled() && needs.prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: v3-kit
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: v3-part-*
+          path: results-ci
+          merge-multiple: true
+      - name: Check coverage and compute paired WA
+        run: python3 tools/v3_matrix.py merge
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hpfn-train-combined
+          path: combined/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
