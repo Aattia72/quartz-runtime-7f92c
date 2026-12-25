@@ -425,7 +425,7 @@ impl Projector<'_> {
         }
     }
 
-    fn relax(&mut self, bodies: &mut [Body], wall: f64, checkpoint: &[Pose]) -> bool {
+    fn relax(&mut self, bodies: &mut [Body], wall: f64, checkpoint: &[Pose], tick: &mut dyn FnMut()) -> bool {
         let (opts, gap, width) = (self.opts, self.gap, self.width);
         let project = |bodies: &mut [Body], features: &[Feature], factor| {
             sweep(
@@ -438,6 +438,7 @@ impl Projector<'_> {
             )
         };
         for pass in 0..opts.max_sweeps {
+            tick();
             if (self.stop)() {
                 self.cancelled = true;
                 return false;
@@ -507,15 +508,17 @@ pub fn squeeze(
     opts: &SqueezeOptions,
     stop: &dyn Fn() -> bool,
 ) -> SqueezeResult {
-    drive(inst, sol, target_len, opts, stop)
+    observe(inst, sol, target_len, opts, stop, &mut |_| {})
 }
 
-fn drive(
+// The observer sees only the last converged state, never an in-flight projection.
+pub(crate) fn observe(
     inst: &Instance,
     sol: &Solution,
     target_len: f64,
     opts: &SqueezeOptions,
     stop: &dyn Fn() -> bool,
+    tick: &mut dyn FnMut(&SqueezeResult),
 ) -> SqueezeResult {
     let start_len = length(inst, sol);
     let mut result = SqueezeResult {
@@ -545,7 +548,7 @@ fn drive(
     };
     let mut wall = start_len + opts.border;
     let mut checkpoint = Vec::with_capacity(bodies.len());
-    if projector.relax(&mut bodies, wall, &checkpoint) {
+    if projector.relax(&mut bodies, wall, &checkpoint, &mut || tick(&result)) {
         save(&bodies, &mut checkpoint, &mut result.solution);
         result.len = length(inst, &result.solution);
         let mut step = opts.step;
@@ -559,7 +562,7 @@ fn drive(
             for b in &mut bodies {
                 b.pose.c[0] *= next / wall;
             }
-            if projector.relax(&mut bodies, next, &checkpoint) {
+            if projector.relax(&mut bodies, next, &checkpoint, &mut || tick(&result)) {
                 save(&bodies, &mut checkpoint, &mut result.solution);
                 result.len = length(inst, &result.solution);
                 result.steps_ok += 1;

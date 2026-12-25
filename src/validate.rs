@@ -70,6 +70,36 @@ impl Shape {
     }
 }
 
+/// Diagnostic graph, including layouts that extend past the right wall.
+/// Edges represent pairs within 0.05 mm of the required clearance or closer.
+pub fn contacts(inst: &Instance, text: &str) -> Result<serde_json::Value, String> {
+    let sol = crate::squeeze::read_layout(inst, text)?;
+    let limit = inst.gap + 0.05;
+    let shapes: Vec<_> = sol.placements.iter().map(|p| {
+        let piece = &inst.types[p.type_idx];
+        let shape = match piece.radius {
+            Some(r) => Shape::Circle([p.tx, p.ty], r),
+            None => Shape::Polygon(piece.verts.iter().map(|&v| {
+                let [x, y] = geom::rotate(v, p.theta.sin_cos());
+                [x + p.tx, y + p.ty]
+            }).collect()),
+        };
+        (shape.bounds(), shape)
+    }).collect();
+    let mut edges = Vec::new();
+    for (i, (a, first)) in shapes.iter().enumerate() {
+        for (j, (b, second)) in shapes.iter().enumerate().skip(i + 1) {
+            if a.distance2(*b) <= limit * limit {
+                let gap = first.distance(second);
+                if gap <= limit {
+                    edges.push((i, j, gap));
+                }
+            }
+        }
+    }
+    Ok(serde_json::json!({"nodes": shapes.len(), "limit_mm": limit, "edges": edges}))
+}
+
 struct Item {
     id: u32,
     shape: Shape,

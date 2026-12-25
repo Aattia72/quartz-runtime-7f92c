@@ -48,8 +48,13 @@ enum Action {
         #[arg(short)]
         output: PathBuf,
     },
+    /// Near-contact edges indexed by zero-based placement order.
+    Contacts { input: PathBuf, layout: PathBuf },
     Solve {
         input: PathBuf,
+        /// Save V3 cell and squeeze snapshots after the timed search.
+        #[arg(long)]
+        capture_dir: Option<PathBuf>,
         #[arg(short)]
         output: PathBuf,
         #[command(flatten)]
@@ -705,13 +710,25 @@ fn run(action: Action, start: Instant) -> Result<bool, String> {
                 print_report(&report);
             }
         }
+        Action::Contacts { input, layout } => {
+            let inst = read_instance(input)?;
+            let text = fs::read_to_string(layout).map_err(|e| e.to_string())?;
+            println!("{}", hpfn::validate::contacts(&inst, &text)?);
+        }
         Action::Solve {
             input,
             output,
-            options,
+            capture_dir,
+            mut options,
         } => {
             let inst = read_instance(input)?;
+            if capture_dir.is_some() {
+                options.captures = Some(Default::default());
+            }
             let result = solve_from(&inst, &options, start)?;
+            if let (Some(dir), Some(c)) = (capture_dir, &options.captures) {
+                c.write(&inst, &dir)?;
+            }
             write(&output, &emit(&inst, &result.solution))?;
             println!(
                 "n={} shelf_n={} b_n={} attempts={} ms={} best_ms={}",

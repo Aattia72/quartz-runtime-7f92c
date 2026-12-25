@@ -79,8 +79,35 @@ pub struct Progress {
     pub best_n: usize,
 }
 
+/// Optional per-solve snapshots. The CLI serializes them only after search ends.
+#[derive(Debug, Default)]
+pub struct Captures(Mutex<BTreeMap<String, (Solution, Option<f64>)>>);
+
+impl Captures {
+    fn record(&self, key: String, sol: &Solution, elapsed: Option<f64>) {
+        self.0.lock().unwrap().insert(key, (sol.clone(), elapsed));
+    }
+
+    pub fn write(&self, inst: &Instance, dir: &std::path::Path) -> Result<(), String> {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        let mut info = BTreeMap::new();
+        for (key, (sol, elapsed)) in self.0.lock().unwrap().iter() {
+            std::fs::write(dir.join(format!("{key}.json")), emit(inst, sol))
+                .map_err(|e| e.to_string())?;
+            info.insert(key.clone(), serde_json::json!({
+                "length_mm": extent(inst, sol).1, "elapsed_s": elapsed,
+                "pieces": sol.placements.len()
+            }));
+        }
+        std::fs::write(dir.join("index.json"), serde_json::to_vec(&info).unwrap())
+            .map_err(|e| e.to_string())
+    }
+}
+
 #[derive(Clone, Debug, clap::Args)]
 pub struct Options {
+    #[arg(skip)]
+    pub captures: Option<Arc<Captures>>,
     #[arg(skip)]
     pub progress: Option<Arc<Mutex<Progress>>>,
     #[arg(long, default_value_t = Options::default().deadline)]
@@ -156,6 +183,7 @@ impl Default for Options {
     fn default() -> Self {
         Self {
             progress: None,
+            captures: None,
             deadline: 100.,
             strategy: Strategy::Ab,
             threads: thread::available_parallelism().map_or(8, |threads| threads.get()),
@@ -1151,6 +1179,9 @@ impl Search<'_> {
                 break;
             };
             src = cells.weights.len();
+            if let Some(c) = &self.opts.captures {
+                c.record(format!("double_{level}_k{k}"), &winner.region, None);
+            }
             cells.add(&self.inst, k, winner.region);
         }
         Ok(())
@@ -1236,6 +1267,11 @@ impl Search<'_> {
                 Ok(())
             },
         )?;
+        if let Some(c) = &self.opts.captures {
+            for (i, (_, k)) in cells.weights.iter().enumerate() {
+                c.record(format!("cell_{i}_k{k}"), &cells.solutions[i], None);
+            }
+        }
         if self.opts.double > 0 {
             self.double_cells(&mut cells)?;
         }
@@ -1617,6 +1653,10 @@ impl Search<'_> {
             let len = extent(&self.inst, &warm).1;
             let need = len - self.inst.l;
             let ratio = need / len;
+            let prefix = format!("round_{round}_n{target}");
+            if let Some(c) = &self.opts.captures {
+                c.record(format!("{prefix}_warm"), &warm, None);
+            }
             if need > 0. && ratio > self.opts.squeeze_max {
                 if debug {
                     eprintln!(
@@ -1664,6 +1704,8 @@ impl Search<'_> {
                 let global = self.cancel.clone();
                 let lane = self.live_lanes.0.clone();
                 let sender = tx.clone();
+                let captures = self.opts.captures.clone();
+                let label = format!("{prefix}_lane{i}");
                 thread::spawn(move || {
                     let start = Instant::now();
                     let stop = || {
@@ -1672,7 +1714,32 @@ impl Search<'_> {
                             || Instant::now() >= end
                     };
                     let result = catch_unwind(|| {
-                        crate::squeeze::squeeze(&inst, &warm, inst.l, &variant.options(), &stop)
+                        let opts = variant.options();
+                        let Some(c) = captures else {
+                            return crate::squeeze::squeeze(&inst, &warm, inst.l, &opts, &stop);
+                        };
+                        let mut marks = [1, 3, 5].into_iter().peekable();
+                        let mut shortest = (len, 0., (*warm).clone());
+                        let mut tick = |state: &crate::squeeze::SqueezeResult| {
+                            if state.len < shortest.0 {
+                                shortest.0 = state.len;
+                                shortest.1 = start.elapsed().as_secs_f64();
+                                shortest.2.placements.clone_from(&state.solution.placements);
+                            }
+                            if let Some(&sec) = marks.peek() {
+                                let elapsed = start.elapsed().as_secs_f64();
+                                if elapsed >= f64::from(sec) {
+                                    c.record(format!("{label}_t{sec}"), &state.solution, Some(elapsed));
+                                    marks.next();
+                                }
+                            }
+                        };
+                        let result = crate::squeeze::observe(&inst, &warm, inst.l, &opts, &stop, &mut tick);
+                        if !result.reached && shortest.0 < result.len {
+                            c.record(format!("{label}_best"), &shortest.2, Some(shortest.1));
+                        }
+                        c.record(format!("{label}_end"), &result.solution, Some(start.elapsed().as_secs_f64()));
+                        result
                     });
                     let _ = sender.send((i, result, start.elapsed().as_secs_f64()));
                     drop(lane);
