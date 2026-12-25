@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif">
+  <rect x="0" y="0" width="1100" height="600" fill="#ffffff"/>
+  <rect x="10" y="10" width="1080" height="580" rx="10" fill="#f6f7f9" stroke="#c9ced6"/>
+  <text x="30" y="44" font-size="20" font-weight="bold" fill="#1f2a37">Định mức và tiền vải cho đơn hàng</text>
+  <text x="30" y="68" font-size="13" fill="#5f6b7a">Phác thảo ban đầu của màn hình tiền vải. Số bộ mỗi tấm lấy từ sơ đồ vừa giải (set_000000).</text>
+  <rect x="780" y="26" width="290" height="34" rx="17" fill="#e8ebf0"/>
+  <rect x="784" y="30" width="140" height="26" rx="13" fill="#ffffff" stroke="#c9ced6"/>
+  <text x="854" y="48" font-size="13" text-anchor="middle" fill="#5f6b7a">Thi đấu</text>
+  <rect x="926" y="30" width="140" height="26" rx="13" fill="#f4a340"/>
+  <text x="996" y="48" font-size="13" text-anchor="middle" font-weight="bold" fill="#1f2a37">Xưởng</text>
+
+  <rect x="30" y="88" width="400" height="300" rx="8" fill="#ffffff" stroke="#c9ced6"/>
+  <text x="48" y="116" font-size="15" font-weight="bold" fill="#1f2a37">Thông số đơn hàng</text>
+  <text x="48" y="146" font-size="13" fill="#5f6b7a">Loại vải</text>
+  <rect x="48" y="154" width="364" height="32" rx="5" fill="#ffffff" stroke="#8a93a3"/>
+  <text x="60" y="175" font-size="14" fill="#1f2a37">Kaki 83/17, khổ 1,5 m</text>
+  <path d="M392 166 l8 8 l8 -8" fill="none" stroke="#1f2a37" stroke-width="2"/>
+  <text x="48" y="208" font-size="13" fill="#5f6b7a">Giá mỗi mét (xưởng tự sửa theo giá nhập)</text>
+  <rect x="48" y="216" width="364" height="32" rx="5" fill="#ffffff" stroke="#8a93a3"/>
+  <text x="60" y="237" font-size="14" fill="#1f2a37">62 000 đồng</text>
+  <text x="48" y="270" font-size="13" fill="#5f6b7a">Số bộ của đơn hàng</text>
+  <rect x="48" y="278" width="364" height="32" rx="5" fill="#ffffff" stroke="#8a93a3"/>
+  <text x="60" y="299" font-size="14" fill="#1f2a37">121 bộ</text>
+  <rect x="48" y="326" width="18" height="18" rx="3" fill="#ffffff" stroke="#8a93a3"/>
+  <text x="76" y="340" font-size="13" fill="#1f2a37">Khóa canh sợi (chỉ xoay 0° và 180°)</text>
+  <rect x="48" y="352" width="18" height="18" rx="3" fill="#5b9bd5" stroke="#5b9bd5"/>
+  <path d="M52 361 l4 4 l7 -8" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <text x="76" y="366" font-size="13" fill="#1f2a37">So với cách xếp kệ</text>
+
+  <rect x="450" y="88" width="620" height="300" rx="8" fill="#ffffff" stroke="#c9ced6"/>
+  <text x="468" y="116" font-size="15" font-weight="bold" fill="#1f2a37">Kết quả</text>
+  <line x1="468" y1="130" x2="1052" y2="130" stroke="#e1e4e9"/>
+  <text x="468" y="154" font-size="13" fill="#5f6b7a">Cách xếp</text>
+  <text x="680" y="154" font-size="13" fill="#5f6b7a" text-anchor="end">Bộ mỗi tấm 6 m</text>
+  <text x="800" y="154" font-size="13" fill="#5f6b7a" text-anchor="end">Số tấm</text>
+  <text x="910" y="154" font-size="13" fill="#5f6b7a" text-anchor="end">Mét vải</text>
+  <text x="1052" y="154" font-size="13" fill="#5f6b7a" text-anchor="end">Tiền vải</text>
+  <rect x="460" y="164" width="600" height="36" rx="5" fill="#fdf1e2"/>
+  <text x="468" y="187" font-size="14" font-weight="bold" fill="#1f2a37">HPFN</text>
+  <text x="680" y="187" font-size="14" font-weight="bold" fill="#1f2a37" text-anchor="end">31</text>
+  <text x="800" y="187" font-size="14" font-weight="bold" fill="#1f2a37" text-anchor="end">4</text>
+  <text x="910" y="187" font-size="14" font-weight="bold" fill="#1f2a37" text-anchor="end">24 m</text>
+  <text x="1052" y="187" font-size="14" font-weight="bold" fill="#1f2a37" text-anchor="end">1 488 000 đ</text>
+  <text x="468" y="227" font-size="14" fill="#1f2a37">Xếp kệ</text>
+  <text x="680" y="227" font-size="14" fill="#1f2a37" text-anchor="end">25</text>
+  <text x="800" y="227" font-size="14" fill="#1f2a37" text-anchor="end">5</text>
+  <text x="910" y="227" font-size="14" fill="#1f2a37" text-anchor="end">30 m</text>
+  <text x="1052" y="227" font-size="14" fill="#1f2a37" text-anchor="end">1 860 000 đ</text>
+  <line x1="468" y1="244" x2="1052" y2="244" stroke="#e1e4e9"/>
+  <text x="468" y="276" font-size="15" fill="#1f2a37">Bớt được</text>
+  <text x="1052" y="276" font-size="22" font-weight="bold" fill="#2e8b57" text-anchor="end">6 m vải · 372 000 đ</text>
+  <text x="468" y="306" font-size="12.5" fill="#5f6b7a">Tấm cuối của HPFN còn chỗ cho 3 bộ: 4 tấm × 31 = 124 bộ.</text>
+  <text x="468" y="326" font-size="12.5" fill="#5f6b7a">Số tấm = số bộ của đơn chia cho số bộ mỗi tấm, làm tròn lên.</text>
+  <rect x="468" y="342" width="200" height="32" rx="5" fill="#5b9bd5"/>
+  <text x="568" y="363" font-size="13.5" fill="#ffffff" text-anchor="middle">Tải sơ đồ và phiếu định mức</text>
+
+  <rect x="30" y="404" width="1040" height="170" rx="8" fill="#ffffff" stroke="#c9ced6"/>
+  <text x="48" y="432" font-size="15" font-weight="bold" fill="#1f2a37">Bảng giá tham khảo theo loại vải (giá bán, khổ khoảng 1,5 m, tháng 12/2026)</text>
+  <text x="48" y="460" font-size="13" fill="#5f6b7a">Loại vải</text>
+  <text x="430" y="460" font-size="13" fill="#5f6b7a">Khoảng giá mỗi mét</text>
+  <text x="680" y="460" font-size="13" fill="#5f6b7a">Giá mặc định trong ô chọn</text>
+  <line x1="48" y1="468" x2="1052" y2="468" stroke="#e1e4e9"/>
+  <text x="48" y="490" font-size="13.5" fill="#1f2a37">Kaki 83/17 (cotton pha polyester)</text>
+  <text x="430" y="490" font-size="13.5" fill="#1f2a37">55 000 đến 68 000 đ</text>
+  <text x="680" y="490" font-size="13.5" fill="#1f2a37">62 000 đ</text>
+  <text x="48" y="512" font-size="13.5" fill="#1f2a37">Kaki thun</text>
+  <text x="430" y="512" font-size="13.5" fill="#1f2a37">50 000 đến 65 000 đ</text>
+  <text x="680" y="512" font-size="13.5" fill="#1f2a37">58 000 đ</text>
+  <text x="48" y="534" font-size="13.5" fill="#1f2a37">Jean phổ thông</text>
+  <text x="430" y="534" font-size="13.5" fill="#1f2a37">60 000 đến 120 000 đ</text>
+  <text x="680" y="534" font-size="13.5" fill="#1f2a37">90 000 đ</text>
+  <text x="48" y="556" font-size="13.5" fill="#1f2a37">Jean co giãn</text>
+  <text x="430" y="556" font-size="13.5" fill="#1f2a37">120 000 đến 250 000 đ</text>
+  <text x="680" y="556" font-size="13.5" fill="#1f2a37">185 000 đ</text>
+</svg>

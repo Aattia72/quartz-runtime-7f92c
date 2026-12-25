@@ -1,0 +1,409 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --fg: #0f172a;
+  --fg-muted: #475569;
+  --fg-subtle: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --primary: #1e40af;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --on-primary: #ffffff;
+  --accent: #b45309;
+  --accent-soft: #fffbeb;
+  --success: #047857;
+  --success-soft: #ecfdf5;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --grid-line: rgba(15,23,42,0.08);
+  --remnant-hatch: rgba(100,116,139,0.16);
+  --sheet-bg: #ffffff;
+  --ring: #1e40af;
+  --mono: "JetBrains Mono", monospace;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-muted: #1e293b;
+  --fg: #f1f5f9;
+  --fg-muted: #cbd5e1;
+  --fg-subtle: #94a3b8;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --primary: #60a5fa;
+  --primary-hover: #93c5fd;
+  --primary-soft: rgba(96,165,250,0.14);
+  --on-primary: #0f172a;
+  --accent: #fbbf24;
+  --accent-soft: rgba(251,191,36,0.14);
+  --success: #34d399;
+  --success-soft: rgba(52,211,153,0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248,113,113,0.14);
+  --grid-line: rgba(148,163,184,0.14);
+  --remnant-hatch: rgba(148,163,184,0.16);
+  --sheet-bg: #0f172a;
+  --ring: #60a5fa;
+  color-scheme: dark;
+}
+
+html { -webkit-text-size-adjust: 100% }
+body {
+  font: 14px/1.55 "Be Vietnam Pro", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+[hidden] { display: none !important }
+:focus-visible, .upload:focus-within { outline: 2px solid var(--ring); outline-offset: 2px }
+section, form, fieldset, label, .stack, .picker, .workspace > * { min-width: 0 }
+.wrap {
+  --gutter: 32px;
+  width: min(1280px + 2 * var(--gutter), 100%);
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+}
+header { padding-top: env(safe-area-inset-top); background: var(--surface); border-bottom: 1px solid var(--border) }
+.topbar, nav, .heading, .progress, .selected-file { display: flex; align-items: center; gap: 16px }
+.topbar { min-height: 72px; gap: 32px }
+.brand { font-size: 22px; letter-spacing: .04em; font-weight: 600 }
+nav { gap: 8px; align-self: stretch }
+nav button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  height: 100%;
+  padding: 8px 16px 5px;
+  color: var(--fg-muted);
+}
+nav button[aria-current] { color: var(--primary); border-bottom-color: currentColor }
+nav .lucide, .tab-short { display: none }
+.topbar > .actions { display: flex; gap: 8px; margin-left: auto }
+main { padding-block: 32px calc(48px + env(safe-area-inset-bottom)) }
+h1, h2, strong, th { font-weight: 600 }
+h1 { margin-bottom: 24px; font-size: 26px; line-height: 1.3; letter-spacing: -.025em }
+h2 { font-size: 17px; letter-spacing: -.015em }
+h2 + p { margin-top: 8px }
+p, dt, figcaption, .heading > span { color: var(--fg-muted) }
+.hint, [role="alert"] { font-size: 13px; margin-top: 8px }
+[role="alert"] { color: var(--danger); font-weight: 400 }
+.numeric, dd, input[type="number"], input[list], td, tbody th, .bars {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.numeric { font-size: 13px }
+.workspace, .stack, .pair, .width-row, .order-row, .order-settings {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+}
+.workspace { grid-template-columns: 376px minmax(0, 1fr); gap: 24px }
+.stack { grid-template-columns: minmax(0, 1fr); gap: 24px }
+.pair { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+section { padding: 24px }
+.heading { justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px }
+
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+button, .action, .upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 8px 16px;
+  min-height: 42px;
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:enabled:hover, .action:hover, .upload:hover { background: var(--surface-muted) }
+button:disabled { opacity: .55; cursor: default }
+button.primary { color: var(--on-primary); background: var(--primary); border-color: transparent; min-height: 44px }
+button.primary:enabled:hover { background: var(--primary-hover) }
+.icon { width: 42px; flex: none; padding: 8px }
+.lucide { width: 18px; height: 18px; flex: none }
+label:not(.upload), legend { display: block; font-weight: 600; font-size: 13px }
+input:not([type=file]), select {
+  display: block;
+  width: 100%;
+  height: 42px;
+  min-width: 0;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  margin-top: 8px;
+}
+input::placeholder { color: var(--fg-subtle); opacity: 1; font-family: "Be Vietnam Pro", sans-serif; font-size: 13px }
+input[aria-invalid="true"] { border-color: var(--danger) }
+.upload { position: relative; padding-inline: 8px; font-size: 13px }
+.upload input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer }
+.selected-file { min-width: 0; gap: 8px; flex: 1 1 160px; justify-content: space-between }
+.switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; padding: 4px; background: var(--surface-muted); border-radius: 8px }
+.switch button { padding-inline: 4px; font-size: 13px; background: transparent; border-color: transparent }
+button[aria-pressed="true"], button[aria-pressed="true"]:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.jobs { display: grid; gap: 8px; margin-top: 16px }
+.jobs button { flex-wrap: wrap; justify-content: space-between; text-align: left; min-width: 0 }
+.progress { flex-wrap: wrap; font-weight: 400; color: var(--fg-muted); font-family: "Be Vietnam Pro", sans-serif; font-size: 13px }
+.progress [role="alert"] { margin: 0; flex-basis: 100% }
+.pill {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 600 11px/1.5 "Be Vietnam Pro", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+.done { background: var(--success-soft); color: var(--success) }
+.failed { background: var(--danger-soft); color: var(--danger) }
+
+.grid-paper {
+  background-color: var(--sheet-bg);
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+}
+.empty { padding: 32px; min-height: 300px; color: var(--fg-muted) }
+.patterns { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 24px 16px; gap: 24px 16px; max-height: 512px; overflow: auto }
+figure { width: 100%; text-align: center; min-width: 0 }
+figure svg { width: 100%; height: 128px; padding: 8px; fill: var(--surface-muted); stroke: var(--fg-muted) }
+figure polygon, figure circle { vector-effect: non-scaling-stroke; stroke-width: 1.5px }
+figcaption { display: inline-block; font-size: 13px; background: var(--sheet-bg); padding: 0 4px }
+.drawing, .thumbnail { --sheet-max-height: 60vh }
+@supports (height: 60dvh) {
+  .drawing, .thumbnail { --sheet-max-height: 60dvh }
+}
+.drawing { margin-inline: auto }
+.sheet-hint { display: none }
+.sheet { display: block; width: 100%; max-height: var(--sheet-max-height); background: var(--sheet-bg); outline: 1px solid var(--border-strong) }
+.thumbnail { width: 160px; margin-left: auto }
+.ruler { position: relative; height: 32px; font-size: 11px; color: var(--fg-muted) }
+.ruler div { height: 8px; background-image: linear-gradient(90deg, var(--fg-subtle) 1px, transparent 1px) }
+.ruler span { position: absolute; top: 8px; white-space: nowrap }
+.metrics { display: flex; flex-wrap: wrap; gap: 16px 24px; padding: 16px 0 24px }
+dt { font-size: 13px }
+dd { font-size: 17px; margin-top: 4px }
+.width-row, .order-row, .order-settings { align-items: end }
+.width-row { grid-template-columns: 1fr 1fr auto; margin-top: 8px }
+.order-row { grid-template-columns: 1fr 3fr 1.25fr 2fr auto; padding-block: 16px; border-top: 1px solid var(--border) }
+.order-row:last-child { padding-bottom: 0 }
+.order-settings { grid-template-columns: 2fr 1.5fr minmax(280px, 2fr) 1fr }
+
+.scroll { max-width: 100%; overflow-x: auto; margin-top: 16px }
+table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; font-size: 13px }
+th, td { padding: 12px 16px; border-bottom: 1px solid var(--border) }
+th:first-child { text-align: left }
+thead, tfoot { background: var(--surface-muted) }
+thead th { color: var(--fg-muted) }
+tbody tr:hover { background: var(--bg) }
+.winner, .winner:hover { background: var(--success-soft) }
+.winner .pill { margin-left: 8px }
+.bars { margin-block: 16px; display: grid; gap: 8px; font-size: 13px }
+.bars > div { display: grid; grid-template-columns: 56px 1fr 72px; gap: 16px; align-items: center }
+.bars span:last-child { text-align: right }
+.bars > div > div { background: var(--surface-muted); border-radius: 4px }
+.bars > div > div > div { height: 16px; border-radius: 4px; background: var(--fg-subtle) }
+
+@media (pointer: coarse) {
+  button, .action, .upload, input, select { min-height: 44px }
+  .icon { width: 44px }
+  input:not([type=file]), input[type=file], select { font-size: 16px }
+}
+@media (max-width: 1050px) {
+  .order-row, .order-settings { grid-template-columns: 1fr 1fr }
+  .order-row .picker { grid-column: 1 / -1; grid-row: 1 }
+  .order-row .icon { justify-self: end }
+  .workspace { grid-template-columns: 336px minmax(0, 1fr); gap: 16px }
+  div.workspace { grid-template-columns: 320px minmax(0, 1fr) }
+  .topbar { gap: 16px }
+  nav button { padding-inline: 8px }
+  section { padding: 16px }
+  .patterns { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (width < 900px) {
+  div.workspace { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 840px) {
+  .topbar { flex-wrap: wrap; padding-top: 8px; gap: 8px }
+  nav { order: 3; flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 }
+  nav button { padding-inline: 4px; font-size: 13px }
+  .wrap { --gutter: 16px }
+  main { padding-block: 24px calc(24px + env(safe-area-inset-bottom)) }
+  .workspace, .order-settings { grid-template-columns: minmax(0, 1fr) }
+  .stack { gap: 16px }
+  h1 { font-size: 22px; margin-bottom: 16px }
+  .pair, .width-row { gap: 8px }
+  .patterns { gap: 16px 8px; padding: 16px 8px }
+  figure svg { height: 96px }
+  .progress { gap: 8px }
+  .ruler { font-size: 10px }
+  .ruler span:nth-child(odd):not(:last-child) { display: none }
+  .order-row { grid-template-columns: 1fr 1fr auto; gap: 8px }
+  .order-row label:nth-child(4) { grid-column: 1 / 3 }
+  .order-row label:nth-child(3) { grid-column: 2 / -1 }
+  th, td { padding: 8px }
+}
+@media (max-width: 640px) {
+  :root { --tab-bar-height: 64px }
+  .topbar { padding-top: 0; min-height: 60px }
+  nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-height: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  nav button { flex-direction: column; gap: 4px; border: 0; padding: 6px 2px; font-size: 12px }
+  nav .lucide, .tab-short { display: block }
+  .tab-full { display: none }
+  main { padding-bottom: calc(24px + var(--tab-bar-height) + env(safe-area-inset-bottom)) }
+  .sheet-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch }
+  .drawing { min-width: 960px }
+  .drawing .sheet { max-height: none }
+  .sheet-hint { display: block }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}
+
+.progress { min-width: 0; flex: 1 1 420px; gap: 8px 12px; white-space: normal }
+.progress small { font-size: 12px; font-variant-numeric: tabular-nums }
+.progress-track {
+  flex: 1 1 88px;
+  min-width: 48px;
+  height: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--border-strong);
+}
+.progress-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 480ms linear;
+}
+.progress-track[data-state="done"] > span { background: var(--success) }
+.progress-track[data-state="failed"] { background: var(--danger-soft); box-shadow: inset 0 0 0 1px var(--danger) }
+.progress-track[data-state="failed"] > span { background: var(--danger) }
+.progress-track[data-state="queued"] {
+  background: linear-gradient(135deg, var(--primary) 25%, var(--primary-soft) 25% 50%,
+    var(--primary) 50% 75%, var(--primary-soft) 75%) 0 0 / 16px 16px;
+  animation: progress-stripes 1s linear infinite;
+}
+@keyframes progress-stripes {
+  to { background-position: 16px 0 }
+}
+@media (max-width: 640px) {
+  .jobs .progress-track { order: 1; flex-basis: 100% }
+}
+
+:root { --piece-new: #f59e0b; --sweep: #14b8a6 }
+[data-theme="dark"] { --piece-new: #fbbf24; --sweep: #5eead4 }
+.live-progress { margin-block: 12px 16px }
+.live-fabric { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center }
+.live-sheet, .live-loading { grid-area: 1 / 1 }
+.live-sheet { width: 100%; height: auto; max-height: none }
+.live-piece {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: piece-drop 480ms cubic-bezier(.22, .85, .35, 1.16) backwards;
+}
+.live-latest { animation: piece-highlight 1500ms ease-out backwards }
+.live-sheet polygon, .live-sheet circle { vector-effect: non-scaling-stroke; stroke-width: .65px }
+.live-loading {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  color: var(--fg-muted);
+}
+@keyframes piece-drop {
+  from { opacity: 0; transform: translateY(var(--drop-y)) rotate(var(--tilt)) }
+  to { opacity: 1; transform: translateY(0) rotate(0deg) }
+}
+@keyframes piece-highlight {
+  0%, 80% { fill: var(--piece-new) }
+}
+.live-scan { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+.live-reveal { animation: reveal-sheet var(--scan-duration) linear both }
+.live-reveal .thumbnail { width: 100% }
+.live-reveal .sheet { max-height: none }
+.live-reveal polygon, .live-reveal circle { stroke-width: .65px }
+.live-bar {
+  position: absolute;
+  inset-block: 0;
+  width: 3px;
+  transform: translateX(-50%);
+  background: var(--primary);
+  box-shadow: 0 0 10px 2px var(--primary);
+  animation: scan-sheet var(--scan-duration) linear both;
+}
+@keyframes reveal-sheet {
+  from { clip-path: inset(0 100% 0 0) }
+  to { clip-path: inset(0) }
+}
+@keyframes scan-sheet {
+  from { left: 0 }
+  to { left: 100% }
+}
+.live-sweep {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sweep-h, .sweep-v {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-repeat: no-repeat;
+}
+.sweep-h {
+  background-image: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--sweep) 22%, transparent) 70%, var(--sweep) 96%, transparent 100%);
+  background-size: 100% 24%;
+  /* Name inside each shorthand: the CSS minifier turns a nameless shorthand into `animation: none`. */
+  animation: sweep-down 2600ms ease-in-out infinite;
+}
+.sweep-v {
+  background-image: linear-gradient(to right, transparent 0%, color-mix(in srgb, var(--sweep) 22%, transparent) 70%, var(--sweep) 96%, transparent 100%);
+  background-size: 16% 100%;
+  animation: sweep-right 2600ms ease-in-out infinite;
+}
+@keyframes sweep-down {
+  0% { background-position-y: -40%; opacity: 0 }
+  6%, 40% { opacity: 1 }
+  45%, 100% { background-position-y: 140%; opacity: 0 }
+}
+@keyframes sweep-right {
+  0%, 50% { background-position-x: -40%; opacity: 0 }
+  56%, 90% { opacity: 1 }
+  95%, 100% { background-position-x: 140%; opacity: 0 }
+}

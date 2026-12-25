@@ -1,0 +1,182 @@
+{
+  "version": 3,
+  "platform": "macOS-15.3.2-arm64-arm-64bit-Mach-O",
+  "cpu_count": 8,
+  "simd": false,
+  "baseline_options": [
+    "--deadline",
+    "290.0",
+    "--threads",
+    "8",
+    "--lane-workers",
+    "2",
+    "--strategy",
+    "ab",
+    "--pitch",
+    "true",
+    "--race-secs",
+    "0",
+    "--cell-budget",
+    "70",
+    "--double",
+    "2",
+    "--double-secs",
+    "10",
+    "--squeeze-secs",
+    "12"
+  ],
+  "extended_options": [
+    "--deadline",
+    "290.0",
+    "--threads",
+    "8",
+    "--lane-workers",
+    "2",
+    "--strategy",
+    "ab",
+    "--pitch",
+    "true",
+    "--race-secs",
+    "0",
+    "--cell-budget",
+    "150.0",
+    "--double",
+    "2",
+    "--double-secs",
+    "30.0",
+    "--squeeze-secs",
+    "45.0"
+  ],
+  "cylinder_options": [
+    "--deadline",
+    "290.0",
+    "--threads",
+    "8",
+    "--lane-workers",
+    "2",
+    "--strategy",
+    "ab",
+    "--pitch",
+    "true",
+    "--race-secs",
+    "0",
+    "--cell-budget",
+    "70",
+    "--double",
+    "2",
+    "--double-secs",
+    "10",
+    "--squeeze-secs",
+    "12"
+  ],
+  "modes": [
+    "baseline",
+    "extended",
+    "cylinder"
+  ],
+  "hard_timeout_s": 290.0,
+  "repeats": 1,
+  "sample_seed": 20261225,
+  "inputs": [
+    {
+      "file": "set_000023.json",
+      "sha256": "5a54d264b308bcbe72ca15e7d8b130032653f98e16269531927a9e96a178b51f"
+    },
+    {
+      "file": "set_000029.json",
+      "sha256": "c5a6c26bf09656fa3620d4757f994ea11af0a66a54cc47077407e56bd15c81db"
+    },
+    {
+      "file": "set_000033.json",
+      "sha256": "8a8e5f7abfb089925dba552adf5f60061333393137d5c64f15798dc6f9297614"
+    },
+    {
+      "file": "set_000055.json",
+      "sha256": "dfe28900eb9ed10f98b699f32bc37af03eaaf8d52b996418cf82a80fd9decd1d"
+    },
+    {
+      "file": "set_000058.json",
+      "sha256": "26276e2c8358d4669cd8fe48347225db3b127648a84977c7c5421d24062cdd9d"
+    },
+    {
+      "file": "set_000079.json",
+      "sha256": "8fcab8f73b2d084646f6af2c28ae108422fc88f706264858cd0dfca1dc171e4e"
+    },
+    {
+      "file": "set_000238.json",
+      "sha256": "1f6901ac782016019e41da91fe6183b81a1b0cf1b5202e8cef0c9cd527f029c9"
+    },
+    {
+      "file": "set_000650.json",
+      "sha256": "e1c23d8175807f466830e71d0f63fab5063c0318f496a2b606148409a1ed05fd"
+    },
+    {
+      "file": "set_000700.json",
+      "sha256": "9a7edfec99dab4cffba34e040c629e959c9834966501cd3b41f54b56ea6c36b5"
+    },
+    {
+      "file": "set_000870.json",
+      "sha256": "3b3e9b692c722932582db78e055940e7d52b9b42096127c40e2038bf7de88b09"
+    },
+    {
+      "file": "set_000871.json",
+      "sha256": "89fb34dfda794106330ab8703d058670c654529a61b37bb17eef49463e184c77"
+    },
+    {
+      "file": "set_000872.json",
+      "sha256": "6d1da51984a842fbc85233931a3365c34f9a004d4970ed570a05b827a1eb10eb"
+    },
+    {
+      "file": "set_000873.json",
+      "sha256": "cb85e96922c25fb3cd153ff3fd19f76935d1c7051228a7da1b0d57d08acc0b3d"
+    },
+    {
+      "file": "set_000874.json",
+      "sha256": "48c032f797288f0f363b97b55b2703c8629bc0bd435dcaa325884e0182206bb6"
+    },
+    {
+      "file": "set_000875.json",
+      "sha256": "13c696f18b28b9721e3850f2dd232139913fd84c03c559360df7f903ab36c393"
+    },
+    {
+      "file": "set_000876.json",
+      "sha256": "5f2ae4650cd47f17dea649d815ec7cc68d3b67a621bbd59510e29ef816f362dd"
+    },
+    {
+      "file": "set_000877.json",
+      "sha256": "40b8836a96eca1a548bb702871f24fdf36426da62531cff79d2fe323a6b51668"
+    },
+    {
+      "file": "set_000878.json",
+      "sha256": "e8df8a40bac52ed67c59b519860b9f8dbb7d53bb72d38dbac02d33f658c8d5b7"
+    },
+    {
+      "file": "set_000879.json",
+      "sha256": "88f5f395f5264e44f4937a8af8f370b69344761f4a6dbde6751097baaf264266"
+    },
+    {
+      "file": "set_000880.json",
+      "sha256": "714d9a2b24ae23c0b92afb7e77847dc69d1af14909e9ce4a65130719164809f2"
+    },
+    {
+      "file": "set_000881.json",
+      "sha256": "06e8c7d8ce41b44867acbb76e777aa6407f40be0262c83ec0ad43f8632454a36"
+    },
+    {
+      "file": "set_000882.json",
+      "sha256": "dd1390593cdf85d23e9556bad7d1e974f09d5c42dcac2a9efdc34ad561ccbcd0"
+    },
+    {
+      "file": "set_000883.json",
+      "sha256": "c71aff2f4f682b5b4a8920f21b8e2ee0409dd40972779e5e2581175ce5816ddb"
+    },
+    {
+      "file": "set_000884.json",
+      "sha256": "dc07172188bc10f514e9cb995523b140a3d5d0f5a5686abe83d283689383bd06"
+    },
+    {
+      "file": "set_000885.json",
+      "sha256": "11ed275148c24028205b38788eeef86b659d6f7400f5d46ce648560226f2bc2e"
+    }
+  ]
+}

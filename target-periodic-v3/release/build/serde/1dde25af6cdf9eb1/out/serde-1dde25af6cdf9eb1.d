@@ -1,0 +1,14 @@
+/Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/serde/1dde25af6cdf9eb1/out/serde-1dde25af6cdf9eb1.d: /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/serde/81dac7a4d0786e6a/out/private.rs
+
+/Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/serde/1dde25af6cdf9eb1/out/libserde-1dde25af6cdf9eb1.rlib: /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/serde/81dac7a4d0786e6a/out/private.rs
+
+/Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/serde/1dde25af6cdf9eb1/out/libserde-1dde25af6cdf9eb1.rmeta: /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/serde/81dac7a4d0786e6a/out/private.rs
+
+/Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs:
+/Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs:
+/Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs:
+/Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs:
+/Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs:
+/Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/serde/81dac7a4d0786e6a/out/private.rs:
+
+# env-dep:OUT_DIR=/Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/serde/81dac7a4d0786e6a/out

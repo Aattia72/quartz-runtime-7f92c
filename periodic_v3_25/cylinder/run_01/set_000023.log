@@ -1,0 +1,120 @@
+hpfn-periodic: config version=3 method=CylinderV3 deadline=290 cell_budget=Some(70.0) double=2 double_secs=10 squeeze_secs=12
+hpfn-debug: tile unit=1 n_max=28 items=25
+hpfn-debug: cell j=3 k=3 seed=1 angles=continuous width=739.7620954829376 kept=true last_improve=34.267975458 elapsed=35.034338541
+hpfn-debug: cell j=2 k=2 seed=1 angles=continuous width=504.3623317636822 kept=true last_improve=34.317068208 elapsed=35.073986292
+hpfn-debug: cell j=1 k=1 seed=1 angles=continuous width=252.7172139354539 kept=true last_improve=34.587008875 elapsed=35.0780695
+hpfn-debug: cell j=4 k=4 seed=1 angles=continuous width=983.5604343677173 kept=true last_improve=33.661191334 elapsed=35.049787834
+hpfn-debug: double level=1 k=8 warm=1968.1308687364346 best=1957.3137549720548 per_set=244.66421937150685 accepted=true last_improve=9.318381875 elapsed=10.132347458
+hpfn-debug: double level=2 k=16 warm=3915.6375099451093 best=3911.710720749812 per_set=244.48192004686325 accepted=true last_improve=2.5208540839999998 elapsed=10.172149749999999
+hpfn-debug: variant 0 k=3 width=739.8 self_pitch=739.7 best_in=252.1
+hpfn-debug: variant 1 k=2 width=504.4 self_pitch=505.3 best_in=251.4
+hpfn-debug: variant 2 k=1 width=252.7 self_pitch=253.7 best_in=252.7
+hpfn-debug: variant 3 k=4 width=983.6 self_pitch=984.5 best_in=252.5
+hpfn-debug: variant 4 k=8 width=1957.3 self_pitch=1958.3 best_in=253.4
+hpfn-debug: variant 5 k=16 width=3911.7 self_pitch=3912.7 best_in=253.5
+hpfn-debug: variant 6 k=3 width=739.8 self_pitch=739.7 best_in=253.5
+hpfn-debug: variant 7 k=2 width=504.4 self_pitch=505.3 best_in=253.5
+hpfn-debug: variant 8 k=1 width=252.7 self_pitch=253.7 best_in=252.8
+hpfn-debug: variant 9 k=4 width=983.6 self_pitch=984.5 best_in=252.1
+hpfn-debug: variant 10 k=8 width=1957.3 self_pitch=1958.3 best_in=252.4
+hpfn-debug: variant 11 k=16 width=3911.7 self_pitch=3912.7 best_in=252.4
+hpfn-debug: boxed n=24 len=5870.0; pitched n=24 len=5870.0
+hpfn-debug: squeeze round=0 target=25 len=6122.1271587657975 need=122.1271587657975 ratio=0.019948484505248006 lanes=6
+hpfn-debug: squeeze round=0 lane=0 len=6044.12715942993 reached=false steps_ok=312 steps_failed=1 sweeps=53106 secs=11.999915083 accepted=false n=24
+hpfn-debug: squeeze round=0 lane=2 len=6048.377159291343 reached=false steps_ok=295 steps_failed=1 sweeps=65188 secs=11.999894792 accepted=false n=24
+hpfn-debug: squeeze round=0 lane=4 len=6041.877159457193 reached=false steps_ok=102 steps_failed=3 sweeps=42873 secs=11.999834208 accepted=false n=24
+hpfn-debug: squeeze round=0 lane=1 len=6047.127158764898 reached=false steps_ok=300 steps_failed=1 sweeps=66531 secs=11.999991875 accepted=false n=24
+hpfn-debug: squeeze round=0 lane=3 len=6042.3771594029 reached=false steps_ok=160 steps_failed=2 sweeps=39561 secs=12.000014291 accepted=false n=24
+hpfn-debug: squeeze round=0 lane=5 len=6042.377158764815 reached=false steps_ok=160 steps_failed=2 sweeps=40425 secs=12.000050917 accepted=false n=24
+hpfn-periodic: start version=3 method=CylinderV3 n=24 cells=6 remaining_s=184.022
+hpfn-periodic: v3 seed k=3 boxed=740.7921 pitch=739.6969 lower=627.9852
+hpfn-periodic: v3 seed k=2 boxed=505.3923 pitch=505.2566 lower=418.6568
+hpfn-periodic: v3 seed k=1 boxed=253.7472 pitch=253.6587 lower=209.3284
+hpfn-periodic: v3 seed k=4 boxed=984.5904 pitch=984.5163 lower=837.3136
+hpfn-periodic: v3 seed k=8 boxed=1958.3438 pitch=1958.2748 lower=1674.6273
+hpfn-periodic: v3 seed k=16 boxed=3912.7407 pitch=3912.6774 lower=3349.2546
+hpfn-periodic: v3 finite k=16 target=25 period=3912.6774 required_len=6320.6993 overrun=320.6993
+hpfn-periodic: v3 finite k=16 target=25 period=3907.6774 required_len=6312.7802 overrun=312.7802
+hpfn-periodic: v3 finite k=16 target=25 period=3906.1774 required_len=6310.3968 overrun=310.3968
+hpfn-periodic: v3 finite k=16 target=25 period=3905.2774 required_len=6308.9716 overrun=308.9716
+hpfn-periodic: v3 finite k=16 target=25 period=3904.7374 required_len=6308.1162 overrun=308.1162
+hpfn-periodic: v3 finite k=16 target=25 period=3904.4134 required_len=6307.6043 overrun=307.6043
+hpfn-periodic: v3 finite k=16 target=25 period=3904.0246 required_len=6306.9872 overrun=306.9872
+hpfn-periodic: v3 finite k=16 target=25 period=3903.5580 required_len=6306.2475 overrun=306.2475
+hpfn-periodic: v3 finite k=16 target=25 period=3903.2781 required_len=6305.8056 overrun=305.8056
+hpfn-periodic: v3 finite k=16 target=25 period=3902.9421 required_len=6305.2721 overrun=305.2721
+hpfn-periodic: v3 finite k=16 target=25 period=3902.7406 required_len=6304.9539 overrun=304.9539
+hpfn-periodic: v3 finite k=16 target=25 period=3902.4987 required_len=6304.5700 overrun=304.5700
+hpfn-periodic: v3 finite k=16 target=25 period=3902.3536 required_len=6304.3415 overrun=304.3415
+hpfn-periodic: v3 finite k=16 target=25 period=3902.1795 required_len=6304.0657 overrun=304.0657
+hpfn-periodic: v3 finite k=16 target=25 period=3901.9705 required_len=6303.7350 overrun=303.7350
+hpfn-periodic: v3 native attempts=54 accepted_periods=14 restarts=1 shortest_period=3901.9705 final_period=3901.9705
+hpfn-periodic: v3 slice round=0 k=16 visited=15 before=24 after=24 remaining_s=165.949
+hpfn-periodic: v3 finite k=8 target=25 period=1958.2748 required_len=6324.5751 overrun=324.5751
+hpfn-periodic: v3 finite k=8 target=25 period=1957.0248 required_len=6320.6145 overrun=320.6145
+hpfn-periodic: v3 finite k=8 target=25 period=1955.5248 required_len=6315.8496 overrun=315.8496
+hpfn-periodic: v3 finite k=8 target=25 period=1954.6248 required_len=6312.9942 overrun=312.9942
+hpfn-periodic: v3 finite k=8 target=25 period=1954.4898 required_len=6312.5714 overrun=312.5714
+hpfn-periodic: v3 finite k=8 target=25 period=1954.3278 required_len=6312.0594 overrun=312.0594
+hpfn-periodic: v3 finite k=8 target=25 period=1954.1334 required_len=6311.4426 overrun=311.4426
+hpfn-periodic: v3 finite k=8 target=25 period=1953.9001 required_len=6310.7031 overrun=310.7031
+hpfn-periodic: v3 finite k=8 target=25 period=1953.7601 required_len=6310.2615 overrun=310.2615
+hpfn-periodic: v3 finite k=8 target=25 period=1953.6762 required_len=6309.9960 overrun=309.9960
+hpfn-periodic: v3 finite k=8 target=25 period=1953.5754 required_len=6309.6762 overrun=309.6762
+hpfn-periodic: v3 finite k=8 target=25 period=1953.4544 required_len=6309.2927 overrun=309.2927
+hpfn-periodic: v3 finite k=8 target=25 period=1953.3093 required_len=6308.8324 overrun=308.8324
+hpfn-periodic: v3 finite k=8 target=25 period=1953.1352 required_len=6308.2801 overrun=308.2801
+hpfn-periodic: v3 finite k=8 target=25 period=1953.0829 required_len=6308.1168 overrun=308.1168
+hpfn-periodic: v3 finite k=8 target=25 period=1953.0202 required_len=6307.9173 overrun=307.9173
+hpfn-periodic: v3 finite k=8 target=25 period=1952.9450 required_len=6307.6788 overrun=307.6788
+hpfn-periodic: v3 finite k=8 target=25 period=1952.8547 required_len=6307.3924 overrun=307.3924
+hpfn-periodic: v3 finite k=8 target=25 period=1952.7464 required_len=6307.0488 overrun=307.0488
+hpfn-periodic: v3 finite k=8 target=25 period=1952.6164 required_len=6306.6365 overrun=306.6365
+hpfn-periodic: v3 finite k=8 target=25 period=1952.5384 required_len=6306.3902 overrun=306.3902
+hpfn-periodic: v3 finite k=8 target=25 period=1952.4448 required_len=6306.0931 overrun=306.0931
+hpfn-periodic: v3 finite k=8 target=25 period=1952.3325 required_len=6305.7370 overrun=305.7370
+hpfn-periodic: v3 finite k=8 target=25 period=1952.2651 required_len=6305.5242 overrun=305.5242
+hpfn-periodic: v3 finite k=8 target=25 period=1952.1842 required_len=6305.2675 overrun=305.2675
+hpfn-periodic: v3 native attempts=97 accepted_periods=24 restarts=3 shortest_period=1952.1842 final_period=1952.1842
+hpfn-periodic: v3 slice round=1 k=8 visited=25 before=24 after=24 remaining_s=147.949
+hpfn-periodic: v3 finite k=4 target=25 period=984.5163 required_len=6368.9075 overrun=368.9075
+hpfn-periodic: v3 finite k=4 target=25 period=981.4518 required_len=6349.8701 overrun=349.8701
+hpfn-periodic: v3 finite k=4 target=25 period=980.9921 required_len=6347.0227 overrun=347.0227
+hpfn-periodic: v3 finite k=4 target=25 period=980.7163 required_len=6345.3045 overrun=345.3045
+hpfn-periodic: v3 finite k=4 target=25 period=980.5508 required_len=6344.2663 overrun=344.2663
+hpfn-periodic: v3 native attempts=118 accepted_periods=4 restarts=7 shortest_period=980.5508 final_period=980.5508
+hpfn-periodic: v3 slice round=2 k=4 visited=5 before=24 after=24 remaining_s=129.948
+hpfn-periodic: v3 finite k=3 target=25 period=739.6969 required_len=6333.9614 overrun=333.9614
+hpfn-periodic: v3 finite k=3 target=25 period=737.3854 required_len=6314.2042 overrun=314.2042
+hpfn-periodic: v3 native attempts=115 accepted_periods=1 restarts=8 shortest_period=737.3854 final_period=737.3854
+hpfn-periodic: v3 slice round=3 k=3 visited=2 before=24 after=24 remaining_s=111.947
+hpfn-periodic: v3 finite k=2 target=25 period=505.2566 required_len=6457.3824 overrun=457.3824
+hpfn-periodic: v3 finite k=2 target=25 period=503.6777 required_len=6437.4543 overrun=437.4543
+hpfn-periodic: v3 finite k=2 target=25 period=501.7830 required_len=6413.2891 overrun=413.2891
+hpfn-periodic: v3 finite k=2 target=25 period=501.2145 required_len=6405.9267 overrun=405.9267
+hpfn-periodic: v3 finite k=2 target=25 period=500.5324 required_len=6397.0917 overrun=397.0917
+hpfn-periodic: v3 finite k=2 target=25 period=499.7139 required_len=6386.4931 overrun=386.4931
+hpfn-periodic: v3 finite k=2 target=25 period=498.7317 required_len=6373.7724 overrun=373.7724
+hpfn-periodic: v3 finite k=2 target=25 period=498.1424 required_len=6366.1342 overrun=366.1342
+hpfn-periodic: v3 finite k=2 target=25 period=497.9656 required_len=6363.8373 overrun=363.8373
+hpfn-periodic: v3 finite k=2 target=25 period=497.8595 required_len=6362.4608 overrun=362.4608
+hpfn-periodic: v3 native attempts=107 accepted_periods=9 restarts=6 shortest_period=497.8595 final_period=497.8595
+hpfn-periodic: v3 slice round=4 k=2 visited=10 before=24 after=24 remaining_s=93.946
+hpfn-periodic: v3 native attempts=65 accepted_periods=0 restarts=5 shortest_period=3901.9705 final_period=3901.9705
+hpfn-periodic: v3 slice round=5 k=16 visited=1 before=24 after=24 remaining_s=75.941
+hpfn-periodic: v3 finite k=1 target=25 period=253.6587 required_len=6340.5275 overrun=340.5275
+hpfn-periodic: v3 native attempts=383 accepted_periods=4 restarts=29 shortest_period=253.5065 final_period=253.5065
+hpfn-periodic: v3 slice round=6 k=1 visited=16 before=24 after=24 remaining_s=57.940
+hpfn-periodic: v3 native attempts=86 accepted_periods=0 restarts=7 shortest_period=1952.1842 final_period=1952.1842
+hpfn-periodic: v3 slice round=7 k=8 visited=1 before=24 after=24 remaining_s=39.940
+hpfn-periodic: v3 native attempts=52 accepted_periods=0 restarts=4 shortest_period=3901.9705 final_period=3901.9705
+hpfn-periodic: v3 slice round=8 k=16 visited=1 before=24 after=24 remaining_s=21.939
+hpfn-periodic: v3 native attempts=114 accepted_periods=0 restarts=9 shortest_period=737.3854 final_period=737.3854
+hpfn-periodic: v3 slice round=9 k=3 visited=1 before=24 after=24 remaining_s=3.937
+hpfn-periodic: v3 native attempts=77 accepted_periods=1 restarts=5 shortest_period=253.6587 final_period=253.6587
+hpfn-periodic: v3 slice round=10 k=1 visited=4 before=24 after=24 remaining_s=0.000
+hpfn-periodic: v3 search rounds=11 remaining_s=0.000
+hpfn-periodic: phase=cylinder before=24 after=24 gain=0 elapsed_s=184.022
+hpfn-periodic: end version=3 method=CylinderV3 n=24 gain=0 elapsed_s=184.022
+hpfn-periodic: committed version=3 method=CylinderV3 before=24 after=24 gain=0 completed=true
+n=24 shelf_n=18 b_n=24 attempts=0 ms=287753 best_ms=91727

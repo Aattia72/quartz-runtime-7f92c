@@ -1,0 +1,22 @@
+hpfn-debug: tile unit=1 n_max=15 items=29
+hpfn-debug: cell j=2 k=2 seed=1 angles=continuous width=886.0206850493192 kept=true last_improve=72.102659125 elapsed=75.033355333
+hpfn-debug: cell j=3 k=3 seed=1 angles=continuous width=1344.3982075934728 kept=true last_improve=70.917284167 elapsed=75.169058208
+hpfn-debug: cell j=1 k=1 seed=1 angles=continuous width=446.79194845972245 kept=true last_improve=74.995092125 elapsed=75.200787625
+hpfn-debug: cell j=4 k=4 seed=1 angles=continuous width=1812.4777265553244 kept=true last_improve=74.634854125 elapsed=75.090480334
+hpfn-debug: double level=1 k=4 warm=1773.0513700996385 best=1760.6274212188189 per_set=440.1568553047047 accepted=true last_improve=20.858001417 elapsed=30.449467375
+hpfn-debug: double level=2 k=8 warm=3522.264842438638 best=3515.1366283180623 per_set=439.3920785397578 accepted=true last_improve=3.042590167 elapsed=30.447619417
+hpfn-debug: variant 0 k=2 width=886.0 self_pitch=886.7 best_in=447.0
+hpfn-debug: variant 1 k=3 width=1344.4 self_pitch=1343.9 best_in=447.4
+hpfn-debug: variant 2 k=1 width=446.8 self_pitch=446.1 best_in=446.1
+hpfn-debug: variant 3 k=4 width=1812.5 self_pitch=1813.1 best_in=446.6
+hpfn-debug: variant 4 k=4 width=1760.6 self_pitch=1761.1 best_in=447.2
+hpfn-debug: variant 5 k=8 width=3515.1 self_pitch=3515.7 best_in=447.1
+hpfn-debug: variant 6 k=2 width=886.0 self_pitch=886.7 best_in=447.1
+hpfn-debug: variant 7 k=3 width=1344.4 self_pitch=1343.9 best_in=447.3
+hpfn-debug: variant 8 k=1 width=446.8 self_pitch=446.1 best_in=446.1
+hpfn-debug: variant 9 k=4 width=1812.5 self_pitch=1813.1 best_in=447.1
+hpfn-debug: variant 10 k=4 width=1760.6 self_pitch=1761.1 best_in=446.9
+hpfn-debug: variant 11 k=8 width=3515.1 self_pitch=3515.7 best_in=446.9
+hpfn-debug: boxed n=13 len=5724.6; pitched n=13 len=5721.3
+hpfn-debug: squeeze skip target=14 reason=too-long ratio=0.026060227793824678
+n=13 shelf_n=11 b_n=13 attempts=0 ms=212573 best_ms=212570

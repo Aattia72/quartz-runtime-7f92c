@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>N1 · Nhập rập từ file CAD (DXF-AAMA) | HPFN</title>
+<style>
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --fg: #0f172a; --fg-muted: #475569;
+  --border: #e2e8f0; --primary: #1e40af; --primary-soft: #eff6ff;
+  --accent: #b45309; --accent-soft: #fffbeb; --success: #047857; --success-soft: #ecfdf5;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; width: 1280px; height: 800px; display: grid; grid-template-columns: 220px 1fr;
+  background: var(--bg); color: var(--fg); font: 16px/1.45 "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+svg {
+  width: 20px; height: 20px; flex: none; stroke: currentColor; stroke-width: 1.8;
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+aside { background: var(--surface); border-right: 1px solid var(--border); padding: 0 12px }
+.brand, nav div, .banner, header, .row { display: flex; align-items: center; gap: 12px }
+.brand {
+  height: 92px; padding-left: 14px; font-size: 24px; letter-spacing: .04em;
+  font-weight: 650; border-bottom: 1px solid var(--border);
+}
+.brand svg { width: 34px; height: 34px; color: var(--primary); stroke-width: 2.3 }
+nav { margin-top: 24px; font-size: 15px; font-weight: 500; color: var(--fg-muted) }
+nav div { min-height: 48px; padding: 10px; gap: 9px; margin: 4px 0; border-radius: 8px }
+nav [aria-current] { background: var(--primary-soft); color: var(--primary); font-weight: 600 }
+.banner {
+  height: 56px; padding: 0 36px; background: var(--accent-soft); color: var(--accent);
+  border-bottom: 1px solid currentColor; font-weight: 600;
+}
+article { padding: 0 36px }
+header { height: 104px; justify-content: space-between }
+h1, h2, p { margin: 0 }
+h1 { font-size: 30px; line-height: 1.3; letter-spacing: -.025em; font-weight: 600 }
+h2 { font-size: 20px; font-weight: 600 }
+.code { font-size: 15px; font-weight: 600; color: var(--primary); letter-spacing: .04em }
+section { border: 1px solid var(--border); background: var(--surface); border-radius: 12px }
+.muted { color: var(--fg-muted); font-size: 15px }
+.drop {
+  height: 104px; border: 1px dashed var(--primary); background: var(--primary-soft);
+  padding: 0 28px; color: var(--primary); gap: 18px;
+}
+.drop > svg { width: 32px; height: 32px }
+.drop strong { font-size: 18px; font-weight: 600 }
+.filename {
+  margin-left: auto; padding: 12px 18px; color: var(--fg); font-weight: 600;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+}
+.filename svg { color: var(--primary) }
+.pieces { margin: 20px 0 }
+.pieces > .row { justify-content: space-between; padding: 16px 26px }
+table { width: 100%; border-collapse: collapse; text-align: left }
+th, td { padding: 0 26px; border-top: 1px solid var(--border) }
+th { background: var(--bg); height: 42px; color: var(--fg-muted); font-size: 15px; font-weight: 600 }
+td { height: 50px }
+td:first-child { font-weight: 600 }
+.piece { width: 48px; height: 31px; fill: var(--primary-soft); stroke: var(--primary); overflow: visible }
+polygon { vector-effect: non-scaling-stroke; stroke-width: 1.4 }
+.valid { color: var(--success); display: flex; align-items: center; gap: 7px; font-weight: 600 }
+.valid svg { width: 17px; stroke-width: 2.6 }
+footer { justify-content: space-between }
+button {
+  background: var(--primary); border: 0; border-radius: 8px; padding: 13px 24px;
+  font: inherit; font-weight: 600; color: var(--surface);
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg>HPFN</div>
+  <nav aria-label="Chức năng">
+    <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg>Xếp sơ đồ</div>
+    <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3V21H22 M8 17V12 M13 17V5 M18 17V9"/></svg>Kết quả đo</div>
+    <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 22V2L8 4 12 2 16 4 19 2V22L16 20 12 22 8 20Z M9 9H15 M9 14H13"/></svg>Đơn hàng và tiền vải</div>
+    <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5V19 M21 5V19 M6 12H18 M9 9 6 12 9 15 M15 9 18 12 15 15"/></svg>Thử khổ vải</div>
+    <div aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3 M6 9 12 3 18 9 M3 15V21H21V15"/></svg>Nhập rập CAD</div>
+  </nav>
+</aside>
+<main>
+  <div class="banner"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 1.5 21H22.5Z M12 9V14 M12 17h.1"/></svg>PHÁC THẢO - HƯỚNG PHÁT TRIỂN. Chưa có trong bản vòng loại.</div>
+  <article>
+    <header><h1>Nhập rập từ file CAD (DXF-AAMA)</h1><span class="code">N1</span></header>
+    <section class="row drop">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3 M6 9 12 3 18 9 M3 15V21H21V15"/></svg>
+      <div>
+        <strong>Kéo thả file DXF vào đây hoặc chọn file từ máy</strong>
+        <p class="muted">Kết quả đọc file chỉ để minh họa, chưa đo</p>
+      </div>
+      <div class="row filename"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2H14L20 8V22H5Z M14 2V8H20 M9 13H16 M9 17H14"/></svg>quan-tay-co-M.dxf</div>
+    </section>
+    <section class="pieces">
+      <div class="row"><h2>Các mảnh rập</h2><span class="muted">Hình học từ set_000000 · Hình vẽ không cùng tỉ lệ</span></div>
+      <table>
+        <thead><tr><th>Mảnh</th><th>Số lượng</th><th>Số đỉnh</th><th>Canh sợi</th><th>Kiểm tra</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="row"><svg class="piece" aria-hidden="true" viewBox="0 0 43.205 45.291"><polygon points="37,1.196 43.205,22.644 37,44.094 0,45.291 0,0"/></svg>piece0</div></td>
+            <td>2</td><td>5</td><td>0°/180°</td>
+            <td><span class="valid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 10 18 20 6"/></svg>Hợp lệ</span></td>
+          </tr>
+          <tr>
+            <td><div class="row"><svg class="piece" aria-hidden="true" viewBox="0 0 495.994 148.072"><polygon points="0,11.884 136.09,15.684 212.11,19.589 223.252,19.298 240.805,18.162 256.243,16.904 267.137,15.724 281.889,13.894 300.208,11.664 318.749,9.362 328.757,7.92 336.797,6.761 349.383,4.838 358.263,3.48 362.772,2.791 366.666,1.754 369.775,0.929 373.267,0 375.257,4.473 377.789,9.649 379.538,12.467 381.282,14.418 383.447,16.838 385.959,18.853 388.69,20.644 389.045,20.836 391.205,22.005 391.518,22.172 394.926,23.517 397.778,24.348 397.967,24.412 400.374,24.925 401.329,25.131 403.657,25.481 405.634,25.749 405.877,25.777 410.742,26.292 437.963,27.968 463.532,29.582 491.202,30.995 491.531,44.761 491.984,55.34 493.537,71.741 494.925,81.692 495.994,86.314 494.815,90.928 494.21,104.191 494.101,115.889 495.391,143.413 490.471,144.136 485.303,144.866 479.658,145.604 473.352,146.34 466.262,147.054 458.35,147.672 449.657,147.959 440.301,148.072 430.439,148.025 420.244,147.744 409.887,147.377 398.232,146.716 386.371,145.803 374.419,144.591 362.863,143.247 344.079,141.598 320.359,139.251 300.208,137.263 282.197,135.15 262.858,132.903 245.79,131.412 230.211,130.409 212.11,129.34 136.09,133.198 0,137.044"/></svg>piece1</div></td>
+            <td>2</td><td>74</td><td>0°/180°</td>
+            <td><span class="valid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 10 18 20 6"/></svg>Hợp lệ</span></td>
+          </tr>
+          <tr>
+            <td><div class="row"><svg class="piece" aria-hidden="true" viewBox="0 0 244.169 89.811"><polygon points="200.612,87.73 193.707,88.306 186.726,88.831 179.496,89.267 171.754,89.593 163.217,89.787 153.48,89.811 141.647,89.562 132.509,89.197 127.161,88.984 122.926,88.601 108.329,88.592 94.866,88.271 83.183,87.803 73.279,87.198 64.714,86.481 56.886,85.67 49.322,84.776 41.775,83.812 34.192,82.811 24.541,81.164 16.018,79.591 7.914,77.978 0,76.337 0.786,65.345 1.656,50.82 2.174,31.807 2.232,13.737 1.767,0 122.968,0.119 244.169,0.118 243.691,13.855 239.659,14.395 235.912,15.065 232.793,15.824 228.883,17.724 226.057,19.538 223.367,22.16 221.659,24.141 219.891,26.582 218.561,28.914 217.78,30.576 217.236,31.965 216.544,33.522 215.2,38.065 213.837,45.598 212.439,65.025 211.578,86.048"/></svg>piece2</div></td>
+            <td>1</td><td>48</td><td>0°/180°</td>
+            <td><span class="valid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 10 18 20 6"/></svg>Hợp lệ</span></td>
+          </tr>
+          <tr>
+            <td><div class="row"><svg class="piece" aria-hidden="true" viewBox="0 0 69.137 18.103"><polygon points="5.794,18.103 0,18.103 0.074,15.94 0.185,13.921 0.361,12.125 0.606,10.585 0.916,9.243 1.138,8.533 1.289,8.05 1.733,6.972 2.286,5.998 2.923,5.107 3.653,4.293 4.473,3.56 5.364,2.868 6.393,2.262 7.59,1.747 9.003,1.315 10.664,0.959 12.887,0.678 15.308,0.428 18.188,0.239 21.883,0.12 26.785,0.044 33.327,0 41.969,0.036 53.87,0.206 69.137,0.486 69.137,18.103"/></svg>piece3</div></td>
+            <td>1</td><td>29</td><td>0°/180°</td>
+            <td><span class="valid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 10 18 20 6"/></svg>Hợp lệ</span></td>
+          </tr>
+          <tr>
+            <td><div class="row"><svg class="piece" aria-hidden="true" viewBox="0 0 177.152 234.604"><polygon points="170.676,226.191 165.141,228.151 160.301,229.987 155.832,231.758 153.115,233.295 150.803,234.604 148.889,220.763 147.693,216.151 146.452,211.654 145.12,207.344 143.645,203.235 141.994,199.317 140.165,195.598 138.197,192.14 136.128,189.025 133.982,186.294 131.735,183.901 129.348,181.754 126.767,179.766 123.967,177.87 120.934,176.04 117.681,174.264 114.228,172.55 110.602,170.904 106.834,169.324 102.952,167.806 98.988,166.341 94.963,164.909 90.91,163.5 0,133.464 3.679,107.087 5.059,90.679 5.803,77.746 5.169,72.732 6.696,67.775 8.484,60.148 11.228,48.045 13.84,35.548 16.929,18.477 20.07,0 35.321,1.927 50.148,3.87 64.24,5.93 77.491,8.286 90.018,10.826 102.131,13.407 111.789,15.865 121.382,18.334 130.87,20.822 140.25,23.331 149.565,25.85 167.005,30.426 177.152,33.318"/></svg>piece4</div></td>
+            <td>4</td><td>53</td><td>0°/180°</td>
+            <td><span class="valid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 10 18 20 6"/></svg>Hợp lệ</span></td>
+          </tr>
+          <tr>
+            <td><div class="row"><svg class="piece" aria-hidden="true" viewBox="0 0 27.418 43.028"><polygon points="0,0 27.418,0 27.418,43.028 0,43.028"/></svg>piece5</div></td>
+            <td>2</td><td>4</td><td>0°/180°</td>
+            <td><span class="valid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 10 18 20 6"/></svg>Hợp lệ</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <footer class="row">
+      <p class="muted">Đọc canh sợi, điểm bấm và đường may từ file CAD (hướng phát triển)</p>
+      <button type="button" class="row">Xếp sơ đồ<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12H21 M14 5 21 12 14 19"/></svg></button>
+    </footer>
+  </article>
+</main>
+</body>
+</html>

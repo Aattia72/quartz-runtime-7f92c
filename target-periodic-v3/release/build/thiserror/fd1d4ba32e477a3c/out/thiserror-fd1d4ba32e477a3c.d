@@ -1,0 +1,14 @@
+/Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/thiserror/fd1d4ba32e477a3c/out/thiserror-fd1d4ba32e477a3c.d: /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/thiserror/8af1ca6fe5ca071b/out/private.rs
+
+/Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/thiserror/fd1d4ba32e477a3c/out/libthiserror-fd1d4ba32e477a3c.rlib: /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/thiserror/8af1ca6fe5ca071b/out/private.rs
+
+/Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/thiserror/fd1d4ba32e477a3c/out/libthiserror-fd1d4ba32e477a3c.rmeta: /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/thiserror/8af1ca6fe5ca071b/out/private.rs
+
+/Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs:
+/Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs:
+/Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs:
+/Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs:
+/Users/aattia/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs:
+/Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/thiserror/8af1ca6fe5ca071b/out/private.rs:
+
+# env-dep:OUT_DIR=/Users/aattia/Documents/GitHub/hpfn-team/target-periodic-v3/release/build/thiserror/8af1ca6fe5ca071b/out

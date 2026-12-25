@@ -1,0 +1,26 @@
+hpfn-debug: tile unit=1 n_max=11 items=30
+hpfn-debug: cell j=1 k=1 seed=1 angles=continuous width=607.320005284784 kept=true last_improve=74.555425417 elapsed=75.068200417
+hpfn-debug: cell j=2 k=2 seed=1 angles=continuous width=1227.9604865999484 kept=true last_improve=74.9969735 elapsed=75.36484875
+hpfn-debug: cell j=3 k=3 seed=1 angles=continuous width=1832.5900508723566 kept=true last_improve=74.994968542 elapsed=75.422938208
+hpfn-debug: cell j=4 k=4 seed=1 angles=continuous width=2428.5859407385515 kept=true last_improve=74.710942709 elapsed=75.012442667
+hpfn-debug: double level=1 k=8 warm=4858.181881478103 best=4838.672094406979 per_set=604.8340118008724 accepted=true last_improve=18.9430285 elapsed=30.605722125
+hpfn-debug: variant 0 k=1 width=607.3 self_pitch=607.7 best_in=607.3
+hpfn-debug: variant 1 k=2 width=1228.0 self_pitch=1228.9 best_in=606.0
+hpfn-debug: variant 2 k=3 width=1832.6 self_pitch=1833.3 best_in=606.0
+hpfn-debug: variant 3 k=4 width=2428.6 self_pitch=2429.3 best_in=607.7
+hpfn-debug: variant 4 k=8 width=4838.7 self_pitch=4839.4 best_in=607.8
+hpfn-debug: variant 5 k=1 width=607.3 self_pitch=607.7 best_in=606.6
+hpfn-debug: variant 6 k=2 width=1228.0 self_pitch=1228.9 best_in=607.8
+hpfn-debug: variant 7 k=3 width=1832.6 self_pitch=1833.3 best_in=608.1
+hpfn-debug: variant 8 k=4 width=2428.6 self_pitch=2429.3 best_in=608.0
+hpfn-debug: variant 9 k=8 width=4838.7 self_pitch=4839.4 best_in=608.0
+hpfn-debug: boxed n=9 len=5447.0; pitched n=9 len=5446.5
+hpfn-debug: squeeze round=0 target=10 len=6053.041714047619 need=53.04171404761928 ratio=0.008762819843868336 lanes=6
+hpfn-debug: squeeze round=0 lane=0 len=5999.999656422628 reached=true steps_ok=213 steps_failed=0 sweeps=4534 secs=1.319299875 accepted=true n=10
+hpfn-debug: squeeze round=0 lane=2 len=6001.791713989892 reached=false steps_ok=205 steps_failed=1 sweeps=5293 secs=1.338293583 accepted=false n=10
+hpfn-debug: squeeze round=0 lane=1 len=6003.041713162598 reached=false steps_ok=200 steps_failed=1 sweeps=5579 secs=1.338855333 accepted=false n=10
+hpfn-debug: squeeze round=0 lane=4 len=6007.040622478514 reached=false steps_ok=46 steps_failed=1 sweeps=915 secs=1.341098208 accepted=false n=10
+hpfn-debug: squeeze round=0 lane=5 len=6017.541428687012 reached=false steps_ok=71 steps_failed=0 sweeps=1249 secs=1.3449493750000001 accepted=false n=10
+hpfn-debug: squeeze round=0 lane=3 len=6018.041705400335 reached=false steps_ok=70 steps_failed=0 sweeps=1096 secs=1.345788333 accepted=false n=10
+hpfn-debug: squeeze skip target=11 reason=too-long ratio=0.09914887114489991
+n=10 shelf_n=7 b_n=9 attempts=0 ms=184632 best_ms=184621

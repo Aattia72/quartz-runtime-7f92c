@@ -1,0 +1,15 @@
+.DS_Store
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.key
+*.pem
+target/
+target-simd/
+results/
+outputs/
+output/
+logs/

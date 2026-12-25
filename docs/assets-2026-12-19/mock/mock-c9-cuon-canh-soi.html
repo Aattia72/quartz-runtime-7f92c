@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>C9 · C10 · Cắt theo cuộn và khóa canh sợi trên web | HPFN</title>
+<style>
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --fg: #0f172a; --fg-muted: #475569;
+  --border: #e2e8f0; --primary: #1e40af; --primary-soft: #eff6ff;
+  --accent: #b45309; --accent-soft: #fffbeb; --success: #047857; --success-soft: #ecfdf5;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; width: 1280px; height: 800px; display: grid; grid-template-columns: 220px 1fr;
+  background: var(--bg); color: var(--fg); font: 16px/1.45 "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+svg {
+  width: 20px; height: 20px; flex: none; stroke: currentColor; stroke-width: 1.8;
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+aside { background: var(--surface); border-right: 1px solid var(--border); padding: 0 12px }
+.brand, nav div, .banner, header, .row { display: flex; align-items: center; gap: 12px }
+.brand {
+  height: 92px; padding-left: 14px; font-size: 24px; letter-spacing: .04em;
+  font-weight: 650; border-bottom: 1px solid var(--border);
+}
+.brand svg { width: 34px; height: 34px; color: var(--primary); stroke-width: 2.3 }
+nav { margin-top: 24px; font-size: 15px; font-weight: 500; color: var(--fg-muted) }
+nav div { min-height: 48px; padding: 10px; gap: 9px; margin: 4px 0; border-radius: 8px }
+nav [aria-current] { background: var(--primary-soft); color: var(--primary); font-weight: 600 }
+.banner {
+  height: 56px; padding: 0 36px; background: var(--accent-soft); color: var(--accent);
+  border-bottom: 1px solid currentColor; font-weight: 600;
+}
+article { padding: 0 36px }
+header { height: 104px; justify-content: space-between }
+h1, h2, p { margin: 0 }
+h1 { font-size: 30px; line-height: 1.3; letter-spacing: -.025em; font-weight: 600 }
+h2 { font-size: 20px; font-weight: 600 }
+.code { font-size: 15px; font-weight: 600; color: var(--primary); letter-spacing: .04em }
+section { border: 1px solid var(--border); background: var(--surface); border-radius: 12px }
+.muted { color: var(--fg-muted); font-size: 15px }
+section { padding: 22px 26px }
+.controls { display: grid; grid-template-columns: 1fr 1.5fr 1.8fr; gap: 28px; align-items: center }
+.field { font-size: 15px; color: var(--fg-muted) }
+.field b {
+  display: block; border: 1px solid var(--border); border-radius: 7px; font-size: 17px;
+  font-weight: 600; color: var(--fg); padding: 10px 14px; margin-top: 7px;
+}
+.lock { border-left: 1px solid var(--border); padding: 10px 0 10px 26px; font-weight: 600 }
+.switch { width: 46px; height: 26px; border-radius: 16px; padding: 4px; background: #cbd5e1 }
+.switch::before { content: ""; display: block; width: 18px; height: 18px; margin-left: 0; background: white; border-radius: 50% }
+.comparison { margin: 24px 0 18px; justify-content: space-between }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+.cards h2 { font-size: 18px; font-weight: 500; color: var(--fg-muted) }
+.amount { font-size: 34px; font-weight: 650; line-height: 1.3; letter-spacing: -.025em; margin: 5px 0 }
+.roll .amount { color: var(--primary) }
+.strip { display: flex; gap: 3px; margin: 20px 0 12px; height: 48px }
+.strip div { flex: 1; border-radius: 3px; background: var(--primary-soft); border: 1px solid var(--primary) }
+.sheet .strip { gap: 9px }
+.sheet .strip div { background: var(--bg); border-color: var(--fg-muted) }
+.grain { margin-top: 20px; padding: 20px 26px }
+.grain h2 { margin-bottom: 5px; font-size: 18px }
+.grain strong { color: var(--accent); font-weight: 650 }
+footer { margin-top: 16px }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg>HPFN</div>
+  <nav aria-label="Chức năng">
+    <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg>Xếp sơ đồ</div>
+    <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3V21H22 M8 17V12 M13 17V5 M18 17V9"/></svg>Kết quả đo</div>
+    <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 22V2L8 4 12 2 16 4 19 2V22L16 20 12 22 8 20Z M9 9H15 M9 14H13"/></svg>Đơn hàng và tiền vải</div>
+    <div><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5V19 M21 5V19 M6 12H18 M9 9 6 12 9 15 M15 9 18 12 15 15"/></svg>Thử khổ vải</div>
+    <div aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 8a4 5 0 1 1-8 0 4 5 0 1 1 8 0 M6 3H17a4 5 0 0 1 4 5V20H10V8 M6 8h.1"/></svg>Cuộn và canh sợi</div>
+  </nav>
+</aside>
+<main>
+  <div class="banner"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 1.5 21H22.5Z M12 9V14 M12 17h.1"/></svg>PHÁC THẢO - HƯỚNG PHÁT TRIỂN. Chưa có trong bản vòng loại.</div>
+  <article>
+    <header><h1>Cắt theo cuộn và khóa canh sợi trên web</h1><span class="code">C9 · C10</span></header>
+    <section class="controls">
+      <div class="field">Khổ cuộn<b>1500 mm</b></div>
+      <div class="field">Đơn<b>120 bộ set_000000</b></div>
+      <div class="row lock">
+        <div class="switch" role="switch" aria-checked="false" aria-label="Khóa canh sợi"></div>
+        Khóa canh sợi 0° và 180°
+      </div>
+    </section>
+    <div class="row comparison">
+      <h2>Lượng vải cho cả đơn</h2>
+      <span class="muted">Các ô chỉ minh họa cách chia vải</span>
+    </div>
+    <div class="cards">
+      <section class="roll">
+        <h2>Cuộn</h2>
+        <p class="amount">23,34 m</p>
+        <p>Cho 120 bộ, xoay tự do</p>
+        <div class="strip" aria-hidden="true">
+          <div></div><div></div><div></div><div></div><div></div>
+          <div></div><div></div><div></div><div></div><div></div>
+        </div>
+        <p class="muted">10 lần lặp, mỗi lần 12 bộ</p>
+      </section>
+      <section class="sheet">
+        <h2>Tấm 6 m</h2>
+        <p class="amount">4 tấm = 24,00 m</p>
+        <p>Dư chỗ 4 bộ</p>
+        <div class="strip" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+        <p class="muted">Mỗi tấm xếp được 31 bộ</p>
+      </section>
+    </div>
+    <section class="grain">
+      <h2>Phép đo riêng về chiều sợi</h2>
+      <p>Khóa canh sợi trên set_000000: <strong>tốn thêm 4,6 % vải</strong> (4 bộ, 30 s)</p>
+    </section>
+    <footer class="muted">Số đo chạy bằng dòng lệnh ngày 2026-12-18; màn hình web là phác thảo</footer>
+  </article>
+</main>
+</body>
+</html>
