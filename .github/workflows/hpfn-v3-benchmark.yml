@@ -1,0 +1,161 @@
+name: HPFN V3 Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'smoke = set 29; full = same 25 sets as Mac benchmark'
+        type: choice
+        options: [smoke, full]
+        default: smoke
+      threads:
+        description: 'CPU threads per solver (2 for standard private Linux runners)'
+        type: choice
+        options: ['2', '4']
+        default: '2'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: V3 shard ${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: >-
+        ${{ fromJSON(inputs.suite == 'smoke' && '{"include":[{"id":"smoke","sets":"29"}]}' || '{"include":[{"id":"01","sets":"23 29 33 55 58"},{"id":"02","sets":"79 238 650 700 870"},{"id":"03","sets":"871 872 873 874 875"},{"id":"04","sets":"876 877 878 879 880"},{"id":"05","sets":"881 882 883 884 885"}]}') }}
+    env:
+      RUSTUP_TOOLCHAIN: stable
+      THREADS: ${{ inputs.threads }}
+      SETS: ${{ matrix.sets }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Hardware and Rust setup
+        shell: bash
+        run: |
+          mkdir -p benchmark_output
+          {
+            git rev-parse HEAD
+            uname -a
+            lscpu
+            nproc
+            free -h
+            df -h .
+            python3 --version
+            rustup toolchain install stable --profile minimal
+            rustc --version
+            cargo --version
+          } 2>&1 | tee benchmark_output/hardware.log
+          if [ "$(nproc)" -lt "$THREADS" ]; then
+            echo 'Requested more threads than the runner provides.' >&2
+            exit 1
+          fi
+      - name: Verify code and input files
+        shell: bash
+        run: |
+          test -f Cargo.toml
+          test -f Cargo.lock
+          test -f vendor/sparrow/Cargo.toml
+          test -f src/periodic_experiment.rs
+          test -f tools/bench_periodic.py
+          grep -q 'cylinder-v3' tools/bench_periodic.py
+          for n in $SETS; do
+            test -f "data/periodic25/$(printf 'set_%06d.json' "$n")"
+          done
+      - name: Run baseline, extended and cylinder V3
+        shell: bash
+        run: |
+          python3 tools/bench_periodic.py \
+            --data data/periodic25 \
+            --sets $SETS \
+            --deadline 290 \
+            --threads "$THREADS" \
+            --lane-workers 1 \
+            --modes baseline extended cylinder \
+            --out benchmark_output 2>&1 | tee benchmark_output/console.log
+      - name: Save results and logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: hpfn-v3-shard-${{ matrix.id }}
+          path: benchmark_output/
+          if-no-files-found: warn
+          retention-days: 7
+          overwrite: true
+
+  aggregate:
+    name: Merge results
+    needs: benchmark
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: hpfn-v3-shard-*
+          path: downloaded_shards
+      - name: Recompute paired comparison and summary
+        shell: bash
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          python3 - <<'PY'
+          import csv, json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          import bench_periodic as bench
+
+          root = Path('downloaded_shards')
+          out = Path('combined_results')
+          out.mkdir(exist_ok=True)
+          modes = ['baseline', 'extended', 'cylinder']
+          ids = [29] if __import__('os').environ['SUITE'] == 'smoke' else [23,29,33,55,58,79,238,650,700,870,*range(871,886)]
+          names = {f'set_{i:06}.json' for i in ids}
+          wanted = {(n,1,m) for n in names for m in modes}
+          int_fields = {'repeat','n_valid','ne','before_periodic','after_periodic','periodic_gain','partial_gain','cylinder_gain','finite_best_target','periodic_restarts','periodic_attempts','bridge_attempts'}
+          float_fields = {'wa_m2','utilization_pct','elapsed_s','min_gap_mm','periodic_remaining_s','within_run_wa_saved_m2','finite_best_len_mm'}
+          rows, seen, metadata = [], set(), []
+          for p in sorted(root.rglob('runs.csv')):
+              config = json.loads((p.parent/'config.json').read_text())
+              assert config['version'] == 3 and config['hard_timeout_s'] == 290 and config['modes'] == modes and config['repeats'] == 1, p
+              metadata.append({'shard': str(p.parent.relative_to(root)), 'config': config})
+              with p.open(newline='') as f:
+                  reader = csv.DictReader(f)
+                  assert reader.fieldnames == bench.FIELDS, p
+                  for row in reader:
+                      for k in int_fields:
+                          if row[k] != '': row[k] = int(row[k])
+                      for k in float_fields:
+                          if row[k] != '': row[k] = float(row[k])
+                      key = (row['file'], row['repeat'], row['mode'])
+                      assert key in wanted and key not in seen, key
+                      seen.add(key)
+                      rows.append(row)
+          bench.write_csv(out/'runs.csv', rows, bench.FIELDS)
+          bench.compare(out, rows, modes, len(ids))
+          (out/'shard_configs.json').write_text(json.dumps(metadata, indent=2))
+          report = {'expected':len(wanted), 'recorded':len(seen), 'valid':sum(r['status']=='ok' for r in rows), 'missing':sorted(wanted-seen)}
+          (out/'coverage.json').write_text(json.dumps(report,indent=2))
+          print((out/'summary.json').read_text())
+          print(json.dumps(report, indent=2))
+          if seen != wanted or any(r['status'] != 'ok' for r in rows):
+              sys.exit('Benchmark incomplete or contains non-ok runs; inspect shard artifacts.')
+          PY
+      - name: Save combined CSV and summary
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: hpfn-v3-combined
+          path: combined_results/
+          if-no-files-found: warn
+          retention-days: 7
+          overwrite: true

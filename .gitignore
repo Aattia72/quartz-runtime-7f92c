@@ -13,3 +13,6 @@ results/
 outputs/
 output/
 logs/
+target-periodic-v3/
+target-periodic-v3-simd/
+periodic_v3_25/
