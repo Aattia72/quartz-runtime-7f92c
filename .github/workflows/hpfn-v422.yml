@@ -1,0 +1,108 @@
+name: HPFN V4.2.2 Structural Diversity
+run-name: HPFN V4.2.2 / ${{ inputs.suite }} / ${{ github.run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Smoke 5 x 2, full 12 x 3, generalization 24 x 1. Four modes per job.'
+        type: choice
+        required: true
+        default: smoke
+        options: [smoke, full, generalization]
+
+permissions:
+  contents: read
+
+env:
+  RUSTUP_TOOLCHAIN: stable
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and test solver once
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustc -Vv
+          cargo build --locked --release --bin hpfn
+          python3 -m unittest discover -s tools -p 'test_v42*.py'
+          cargo test --locked --release --lib --bin hpfn --test solve
+          mkdir bin
+          cp target/release/hpfn bin/
+      - id: plan
+        shell: bash
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: python3 tools/v4.py plan "v422-$SUITE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hpfn-v422-kit
+          path: |
+            bin/hpfn
+            plan.json
+          retention-days: 7
+          overwrite: true
+
+  benchmark:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: hpfn-v422-kit
+      - name: Compare four modes, replay poses and vertices, test every candidate on two lanes
+        run: |
+          chmod +x bin/hpfn
+          python3 tools/v4.py run ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hpfn-v422-part-${{ matrix.shard }}
+          path: parts/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  aggregate:
+    needs: [prepare, benchmark]
+    if: always() && !cancelled() && needs.prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: hpfn-v422-kit
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: hpfn-v422-part-*
+          path: parts
+          merge-multiple: true
+      - name: Check coverage, aggregate paired WA and replay results
+        run: |
+          python3 tools/v4.py merge | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hpfn-v422-combined
+          path: combined/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true

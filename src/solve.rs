@@ -11,6 +11,8 @@ pub enum V4 {
     Combined,
     MultiSelect,
     CombinedSelect,
+    MultiDiverse,
+    CombinedDiverse,
 }
 
 use crate::{

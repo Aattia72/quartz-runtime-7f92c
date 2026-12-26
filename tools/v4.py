@@ -9,6 +9,7 @@ from pathlib import Path
 
 import bench_periodic as bench
 import v421
+import v422
 from v31c import BINARY, TRAIN, ROOT, LANES, SETS, digest, save
 
 MODES = ["extended", "gate", "multi", "combined"]
@@ -16,18 +17,23 @@ PLAN = Path("plan.json")
 
 
 def plan(suite):
-    numbers, repeats = {"smoke": ([767, 781, 808], 1), "full": (SETS, 3), "expanded": (v421.SETS, 2)}[suite]
+    numbers, repeats = {"smoke": ([767, 781, 808], 1), "full": (SETS, 3), "expanded": (v421.SETS, 2),
+                        "v422-smoke": (v421.SETS, 2), "v422-full": (SETS, 3),
+                        "v422-generalization": (v422.sample(), 1)}[suite]
     jobs = []
     for i, number in enumerate(numbers):
         path = TRAIN / f"set_{number:06}.json"
         for j in range(repeats):
             shift = (i+j) % len(MODES)
+            order = MODES[shift:]+MODES[:shift]
+            if suite in v422.SUITES and j % 2:
+                order = list(reversed(MODES[i % 4:]+MODES[:i % 4]))
             jobs.append(dict(file=path.name, repeat=j+1, sha=digest(path),
-                             order=MODES[shift:]+MODES[:shift]))
+                             order=order))
     config = dict(suite=suite, commit=os.getenv("GITHUB_SHA"), binary=digest(BINARY),
                     jobs=jobs, deadline=290, cell=150, double=30, squeeze=45, threads=4)
-    if suite == "expanded":
-        config.update(multi="select", pose_retries=v421.RETRIES, max_error_mm=v421.TOL_MM,
+    if suite == "expanded" or suite in v422.SUITES:
+        config.update(multi="diverse" if suite in v422.SUITES else "select", pose_retries=v421.RETRIES, max_error_mm=v421.TOL_MM,
                       control_lanes=v421.LANES, control_sweeps=v421.LIMIT)
     save(PLAN, config)
     if "GITHUB_OUTPUT" in os.environ:
@@ -65,16 +71,18 @@ def frozen(path, warm, out, lane, limit, exact=False):
 
 
 def replay_source(root, traces):
-    # Prefer Extended. If its 2% gate skipped the solve, audit a V4 lane.
-    for mode, phase in [("extended", "squeeze"), ("gate", "gate"),
-                        ("multi", "multi"), ("combined", "gate"), ("combined", "multi")]:
-        trials = [dict(re.findall(r"(\w+)=(\S+)", line)) for line in traces[mode].splitlines()
-                  if line.startswith(f"hpfn-debug: {phase} round=") and " lane=" in line]
-        if trials:
-            break
-    else:
+    # Audit a supplemental winner first, then any winner, then the longest attempt.
+    trials = []
+    for mode in MODES:
+        for line in traces[mode].splitlines():
+            m = re.match(r"hpfn-debug: (squeeze|gate|multi) round=\d+ lane=", line)
+            if m:
+                t = dict(re.findall(r"(\w+)=(\S+)", line))
+                trials.append((mode, m[1], t))
+    if not trials:
         return None
-    t = max(trials, key=lambda x: (x["accepted"] == "true", int(x["sweeps"])))
+    mode, phase, t = max(trials, key=lambda x: (x[2]["accepted"] == "true",
+                                                x[1] != "squeeze", int(x[2]["sweeps"])))
     prefix = {"squeeze": f"round_{t['round']}", "gate": "gate", "multi": f"multi_{t['round']}"}[phase]
     warm, = (root/mode/"capture").glob(prefix+"_n*_warm.json")
     return mode, warm, t
@@ -126,9 +134,9 @@ def run(index):
                 "--squeeze-max", ".02", "--squeeze-secs", str(config["squeeze"]),
                 "--capture-dir", str(root/mode/"capture"),
                 "--v4", "off" if mode == "extended" else mode]
-        if config["suite"] == "expanded":
+        if config["suite"] == "expanded" or config["suite"] in v422.SUITES:
             if mode in ("multi", "combined"):
-                opts[-1] += "-select"
+                opts[-1] += "-" + config["multi"]
             opts.append("--capture-poses")
         r = bench.run_case(BINARY, path, "extended", opts, root/mode, job["repeat"], config["deadline"])
         log = root/mode/"extended"/f"run_{job['repeat']:02}"/(path.stem+".log")
@@ -154,7 +162,7 @@ def run(index):
         save(root/"rows.json", rows)
     if any(r["status"] != "ok" for r in rows):
         sys.exit("Invalid solve")
-    if config["suite"] == "expanded":
+    if config["suite"] == "expanded" or config["suite"] in v422.SUITES:
         v421.offline(path, root, traces, replay_source(root, traces), frozen)
     else:
         audit = replay(path, root, traces)
@@ -172,7 +180,7 @@ def merge():
     shutil.copy(PLAN, dest)
     rows, audits, controls, errors = [], [], [], []
     events, candidates = [], []
-    expanded = config["suite"] == "expanded"
+    expanded = config["suite"] == "expanded" or config["suite"] in v422.SUITES
     for index, job in enumerate(config["jobs"]):
         root = ROOT/str(index)
         try:
@@ -218,6 +226,12 @@ def merge():
         bench.write_csv(dest/"candidates.csv", candidates, list(candidates[0]) if candidates else
                         ["shard", "file", "repeat", "mode", "candidate"])
         v421.summarize(summary, audits, candidates, controls, errors)
+    if config["suite"] in v422.SUITES:
+        per_input, scores = v422.report(rows, MODES)
+        bench.write_csv(dest/"wa_by_input.csv", per_input, list(per_input[0]) if per_input else ["file"])
+        summary["wa_by_cohort"] = scores
+        summary["families"] = len({(c["shard"], c["mode"], c["family"]) for c in candidates})
+        summary["complete"] = not errors
     summary["errors"] = errors
     save(dest/"summary.json", summary)
     print(json.dumps(summary, indent=2))
@@ -233,4 +247,4 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["merge"]:
         merge()
     else:
-        sys.exit("plan smoke|full|expanded, run INDEX or merge")
+        sys.exit("plan smoke|full|expanded|v422-smoke|v422-full|v422-generalization, run INDEX or merge")

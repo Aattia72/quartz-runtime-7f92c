@@ -1,5 +1,6 @@
 //! Optional post-Extended search. Never borrow time from the original squeeze.
 use super::*;
+mod diverse;
 mod select;
 
 const K: usize = 8;
@@ -131,13 +132,17 @@ impl Search<'_> {
             let warm = pitch::tile_pitched(&self.inst, &cells.solutions, &seq, &cells.pitches);
             let len = extent(&self.inst, &warm).1;
             let ratio = (len - self.inst.l) / len;
-            let gate = matches!(mode, V4::Gate | V4::Combined | V4::CombinedSelect);
+            let diverse = matches!(mode, V4::MultiDiverse | V4::CombinedDiverse);
+            let gate = matches!(
+                mode,
+                V4::Gate | V4::Combined | V4::CombinedSelect | V4::CombinedDiverse
+            );
             let limit = if gate { GATE } else { self.opts.squeeze_max };
             eprintln!(
                 "hpfn-v4: target={target} ratio={ratio} remaining_s={} base={seq:?}",
                 end.saturating_duration_since(Instant::now()).as_secs_f64()
             );
-            if matches!(mode, V4::Multi | V4::MultiSelect | V4::CombinedSelect)
+            if (diverse || matches!(mode, V4::Multi | V4::MultiSelect | V4::CombinedSelect))
                 && let Some(c) = &self.opts.captures
             {
                 c.record(format!("control_n{target}_warm"), &warm, None);
@@ -161,16 +166,21 @@ impl Search<'_> {
                 }
             }
             if winner == "none"
-                && matches!(
-                    mode,
-                    V4::Multi | V4::Combined | V4::MultiSelect | V4::CombinedSelect
-                )
+                && (diverse
+                    || matches!(
+                        mode,
+                        V4::Multi | V4::Combined | V4::MultiSelect | V4::CombinedSelect
+                    ))
                 && !self.stopped()
                 && Instant::now() < end
             {
-                let pool = alternatives(cells, &self.inst, target, &seq, limit, end);
+                let pool = if diverse {
+                    diverse::generate(cells, &self.inst, target, &seq, limit, end)
+                } else {
+                    alternatives(cells, &self.inst, target, &seq, limit, end)
+                };
                 generated += pool.len();
-                if matches!(mode, V4::MultiSelect | V4::CombinedSelect) {
+                if diverse || matches!(mode, V4::MultiSelect | V4::CombinedSelect) {
                     let (tries, won) = self.select_layouts(best, target, pool, end);
                     attempted += tries;
                     if won {

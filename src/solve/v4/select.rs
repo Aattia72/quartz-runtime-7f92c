@@ -132,7 +132,10 @@ impl Search<'_> {
             family.sort_unstable();
             let len = extent(&self.inst, &sol).1;
             // Pitched and boxed copies of a sequence probe complementary lanes.
-            let lane = usize::from(kind == "boxed");
+            let uniform = family.first() == family.last();
+            let diverse = matches!(self.opts.v4, V4::MultiDiverse | V4::CombinedDiverse);
+            // Use the full-rotation lane for uniform boxed repetitions.
+            let lane = usize::from((kind == "boxed") ^ (diverse && uniform));
             if let Some(c) = &self.opts.captures {
                 c.record(format!("multi_{id}_n{target}_warm"), &sol, None);
             }
